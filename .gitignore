@@ -1,0 +1,14 @@
+# Virtual environment & Python cache
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+
+# PyCharm IDE files
+.idea/
+
+# Local SQLite databases, backups, and temp files
+*.db
+*.db-journal
+*.db-wal
+*.tmp
