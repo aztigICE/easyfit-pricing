@@ -208,6 +208,53 @@ export function priceChip(price, oldPrice = null) {
   return h("span", { class: "price" }, peso(price));
 }
 
+// ------------------------------------------------------------------ page furniture
+
+let eyebrowText = "";
+
+/** Set by the app shell before a page mounts: "Daily 01 · Entry". */
+export function setEyebrow(text) {
+  eyebrowText = text || "";
+}
+
+/** Eyebrow tag, big title, muted subtitle and right-hand controls. */
+export function pageHead(title, subtitle, ...actions) {
+  const controls = actions.flat(Infinity).filter(Boolean);
+  return h("div", { class: "page-head" },
+    h("div", { class: "page-head-titles" },
+      eyebrowText ? h("span", { class: "nb-eyebrow" }, eyebrowText) : null,
+      h("h1", null, title),
+      subtitle ? h("p", { class: "subtitle" }, subtitle) : null),
+    controls.length ? h("div", { class: "page-head-actions" }, controls) : null);
+}
+
+/** Stat card: mono label, big value, small line under it. */
+export function statCard(label, value, sub, tone = "") {
+  return h("div", { class: ["nb-stat", tone && `nb-tone-${tone}`] },
+    h("span", { class: "nb-label" }, label),
+    h("span", { class: "nb-stat-value" }, value),
+    sub ? h("span", { class: "nb-stat-sub" }, sub) : null);
+}
+
+/** Black stock bar: share of the batch still in stock. */
+export function stockMeter(left, total, small = false) {
+  const share = total > 0 ? Math.max(0, Math.min(1, left / total)) : 0;
+  const fill = h("span", { style: { width: `${Math.round(share * 100)}%` } });
+  return h("span", { class: ["nb-meter", small && "nb-meter-sm"], role: "img", "aria-label": `${left} of ${total} pieces left` }, fill);
+}
+
+export function kbd(text, decorative = false) {
+  return h("kbd", { class: "nb-kbd", "aria-hidden": decorative ? "true" : null }, text);
+}
+
+/** Status badge for a row: marked down (pink), new arrival (mint), or a quiet word. */
+export function statusBadge(status) {
+  if (status === "Marked down") return h("span", { class: "nb-badge nb-tone-pink" }, "↓ Marked down");
+  if (status === "New arrival") return h("span", { class: "nb-badge nb-tone-mint" }, "✦ New arrival");
+  if (status) return h("span", { class: "nb-badge nb-tone-mint" }, status);
+  return h("span", { class: "steady" }, "Steady");
+}
+
 export function emptyState({ title, text, actionLabel, onAction, iconName = "package" }) {
   return h("div", { class: "empty nb-card" },
     h("div", { class: "nb-card-body stack" },

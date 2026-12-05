@@ -1,93 +1,110 @@
 /* Neobrutal design tokens (from design-system/tokens.json) as custom properties.
-   Light is the default; dark applies via [data-theme="dark"] (set before paint by
-   js/theme-init.js) or, without script, via prefers-color-scheme. */
+   Single light theme: warm paper, black outlines, hard shadows, flat accents. */
 
-:root,
-[data-theme="light"] {
-  color-scheme: light;
+@font-face {
+  font-family: "Space Grotesk";
+  src: url("../fonts/SpaceGrotesk-Variable.ttf") format("truetype");
+  font-weight: 300 700;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Space Mono";
+  src: url("../fonts/SpaceMono-Regular.ttf") format("truetype");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Space Mono";
+  src: url("../fonts/SpaceMono-Bold.ttf") format("truetype");
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+}
+
+:root {
+  color-scheme: only light;
+
+  /* paper + ink */
   --bg: #fff8e7;
   --surface: #ffffff;
-  --surface-alt: #f3ead3;
+  --surface-alt: #f4ecd8;        /* table heads, footers, chart heads */
+  --surface-hatch: #e7dcc1;      /* stripes for "not on sale yet" */
   --ink: #111111;
-  --ink-muted: #4a4640;
+  --ink-muted: #57524a;          /* 4.5:1+ on bg, surface, surface-alt and the soft tints */
   --border: #111111;
   --on-accent: #111111;
+  --on-ink: #fff8e7;             /* text on solid ink fills */
+
+  /* flat accents */
   --yellow: #ffd23f;
-  --pink: #ff7eb6;
+  --pink: #ff9ec7;
+  --mint: #7ee3d0;
   --blue: #5b8cff;
   --green: #3ddc84;
   --red: #ff5c4d;
   --lavender: #b9a7ff;
-  --shadow-sm: 2px 2px 0 0 #111111;
-  --shadow-md: 4px 4px 0 0 #111111;
-  --shadow-lg: 8px 8px 0 0 #111111;
-}
 
-[data-theme="dark"] {
-  color-scheme: dark;
-  --bg: #121212;
-  --surface: #1e1e1e;
-  --surface-alt: #2a2a2a;
-  --ink: #f7f1e3;
-  --ink-muted: #b9b3a5;
-  --border: #f7f1e3;
-  --shadow-sm: 2px 2px 0 0 #f7f1e3;
-  --shadow-md: 4px 4px 0 0 #f7f1e3;
-  --shadow-lg: 8px 8px 0 0 #f7f1e3;
-}
+  /* soft tints of the accents, for whole cells and bands */
+  --yellow-soft: #fff0b8;
+  --pink-soft: #ffe0ee;
+  --mint-soft: #ddf6f0;
 
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) {
-    color-scheme: dark;
-    --bg: #121212;
-    --surface: #1e1e1e;
-    --surface-alt: #2a2a2a;
-    --ink: #f7f1e3;
-    --ink-muted: #b9b3a5;
-    --border: #f7f1e3;
-    --shadow-sm: 2px 2px 0 0 #f7f1e3;
-    --shadow-md: 4px 4px 0 0 #f7f1e3;
-    --shadow-lg: 8px 8px 0 0 #f7f1e3;
-  }
-}
+  /* hard offset shadows */
+  --shadow-sm: 2px 2px 0 0 var(--ink);
+  --shadow-md: 4px 4px 0 0 var(--ink);
+  --shadow-card: 6px 6px 0 0 var(--ink);
+  --shadow-lg: 8px 8px 0 0 var(--ink);
+  --shadow-yellow: 5px 5px 0 0 var(--yellow);
 
-:root {
   /* spacing */
   --space-1: 4px;
   --space-2: 8px;
   --space-3: 12px;
   --space-4: 16px;
+  --space-5: 20px;
   --space-6: 24px;
   --space-8: 32px;
+  --space-10: 40px;
   --space-12: 48px;
+
   /* radius */
   --radius-none: 0px;
-  --radius-sm: 4px;
-  --radius-md: 8px;
+  --radius-xs: 4px;
+  --radius-sm: 8px;
+  --radius-md: 12px;
   --radius-pill: 999px;
+
   /* stroke */
+  --stroke-hair: 1.5px;
   --stroke-thin: 2px;
   --stroke-bold: 3px;
-  /* type: design-system faces when installed locally, else Windows faces. No remote fonts. */
-  --font-sans: "Space Grotesk", "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif;
-  --font-mono: "Space Mono", "Cascadia Code", "Cascadia Mono", Consolas, ui-monospace, monospace;
 
-  /* type scale (tokens.json → type.groups) */
-  --fs-display: 56px;  --lh-display: 56px;
-  --fs-h1: 40px;       --lh-h1: 44px;
+  /* type: bundled faces in web/fonts, Windows faces as a fallback. No remote fonts. */
+  --font-sans: "Space Grotesk", "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif;
+  --font-mono: "Space Mono", Consolas, ui-monospace, monospace;
+
+  --fs-display: 52px;  --lh-display: 56px;
+  --fs-h1: 52px;       --lh-h1: 56px;
   --fs-h2: 28px;       --lh-h2: 32px;
-  --fs-h3: 20px;       --lh-h3: 26px;
+  --fs-h3: 21px;       --lh-h3: 28px;
   --fs-body: 16px;     --lh-body: 24px;
   --fs-small: 14px;    --lh-small: 20px;
   --fs-label: 12px;    --lh-label: 16px;
-  --fs-code: 14px;     --lh-code: 20px;
-  --tracking-label: 0.08em;
+  --fs-micro: 11px;    --lh-micro: 14px;
+  --tracking-tight: -0.035em;
+  --tracking-label: 0.12em;
 
   /* app roles built only from tokens */
   --markdown: var(--pink);          /* reserved: price markdowns only */
+  --arrival: var(--mint);           /* new arrivals and new batches */
+  --today: var(--yellow);
+  --today-soft: var(--yellow-soft);
   --focus: var(--blue);
   --accent-primary: var(--yellow);
-  --sidebar-w: 216px;
+  --sidebar-w: 272px;
+  --page-pad: 32px;
 
   /* motion */
   --dur-press: 100ms;

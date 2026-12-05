@@ -2,7 +2,7 @@
 import { h, clear } from "./dom.js";
 import { icon } from "./icons.js";
 import { call, isDesktop, downloadBase64, readFileBase64 } from "./api.js";
-import { toast, showError, openDialog, confirmDialog, emptyState, closeMenu, hideTip } from "./ui.js";
+import { toast, showError, openDialog, confirmDialog, emptyState, closeMenu, hideTip, setEyebrow, pageHead, kbd } from "./ui.js";
 import * as daily from "./pages/daily.js";
 import * as items from "./pages/items.js";
 import * as calendar from "./pages/calendar.js";
@@ -12,13 +12,13 @@ import * as report from "./pages/report.js";
 import * as help from "./pages/help.js";
 
 const PAGES = [
-  { id: "daily", title: "Daily sales", icon: "receipt", group: "Daily", mod: daily, needsItems: false },
-  { id: "items", title: "Items", icon: "shirt", group: "Daily", mod: items, needsItems: false },
-  { id: "calendar", title: "Pricing calendar", icon: "calendar", group: "Reports", mod: calendar, needsItems: true },
-  { id: "performance", title: "Performance", icon: "chart", group: "Reports", mod: performance, needsItems: true },
-  { id: "history", title: "3-week history", icon: "history", group: "Reports", mod: history, needsItems: true },
-  { id: "report", title: "Excel report", icon: "sheet", group: "Reports", mod: report, needsItems: true },
-  { id: "help", title: "How pricing works", icon: "help", group: "bottom", mod: help, needsItems: false },
+  { id: "daily", title: "Daily sales", icon: "receipt", group: "Daily", eyebrow: "Daily 01 · Entry", mod: daily, needsItems: false },
+  { id: "items", title: "Items", icon: "shirt", group: "Daily", eyebrow: "Daily 02 · Stock", mod: items, needsItems: false },
+  { id: "calendar", title: "Pricing calendar", icon: "calendar", group: "Reports", eyebrow: "Report 03 · Forecast", mod: calendar, needsItems: true },
+  { id: "performance", title: "Performance", icon: "chart", group: "Reports", eyebrow: "Report 04 · One item", mod: performance, needsItems: true },
+  { id: "history", title: "3-week history", icon: "history", group: "Reports", eyebrow: "Report 05 · Look back", mod: history, needsItems: true },
+  { id: "report", title: "Excel report", icon: "sheet", group: "Reports", eyebrow: "Report 06 · Export", mod: report, needsItems: true },
+  { id: "help", title: "How pricing works", icon: "help", group: "bottom", eyebrow: "Guide 07 · Rules", mod: help, needsItems: false },
 ];
 
 const ctx = {
@@ -36,14 +36,14 @@ const main = document.getElementById("main");
 const navLinks = new Map();
 
 function buildNav() {
-  document.getElementById("brand-icon").append(icon("tag", 28));
+  document.getElementById("brand-icon").append(icon("tag", 22));
   const nav = document.getElementById("nav");
   const groups = {};
   PAGES.forEach((p, i) => {
     const link = h("button", {
       type: "button", class: "nav-link", "data-page": p.id,
       title: `${p.title} (Ctrl+${i + 1})`, onclick: () => go(p.id),
-    }, icon(p.icon, 20), h("span", null, p.title), h("span", { class: "kbd", "aria-hidden": "true" }, `^${i + 1}`));
+    }, icon(p.icon, 20), h("span", null, p.title), kbd(`^${i + 1}`, true));
     link.setAttribute("aria-keyshortcuts", `Control+${i + 1}`);
     navLinks.set(p.id, link);
     if (p.group === "bottom") {
@@ -59,9 +59,9 @@ function buildNav() {
   const tools = document.getElementById("sidebar-tools");
   tools.append(
     h("button", { type: "button", class: "nb-btn nb-btn-secondary", title: "Save a copy of all your data", onclick: exportBackup },
-      icon("download", 16), "Export Backup"),
+      icon("download", 18), "Export backup"),
     h("button", { type: "button", class: "nb-btn nb-btn-secondary", title: "Replace all data with a backup file", onclick: restoreBackup },
-      icon("upload", 16), "Restore Backup"));
+      icon("upload", 18), "Restore backup"));
 }
 
 async function go(id, { force = false } = {}) {
@@ -77,12 +77,13 @@ async function go(id, { force = false } = {}) {
   }
   document.title = `${page.title} · EasyFit Pricing`;
   try { window.localStorage.setItem("easyfit.page", page.id); } catch (_) { /* ignore */ }
+  setEyebrow(page.eyebrow);
   clear(main);
   main.scrollTop = 0;
   const container = h("div", { class: "page" });
   main.append(container);
   if (page.needsItems && !ctx.hasItems) {
-    container.append(h("div", { class: "page-head" }, h("h1", null, page.title)), noItems());
+    container.append(pageHead(page.title, "Nothing to show until the first arrival is added."), noItems());
     return;
   }
   await page.mod.mount(container, ctx);

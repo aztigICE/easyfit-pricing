@@ -4,10 +4,10 @@ import { h } from "./dom.js";
 import { icon } from "./icons.js";
 
 export const SORT_KEYS = [
-  { key: "name", label: "Name", asc: "A–Z", desc: "Z–A" },
-  { key: "quantity", label: "Quantity", asc: "Fewest first", desc: "Most first" },
-  { key: "price", label: "Price", asc: "Lowest first", desc: "Highest first" },
-  { key: "arrival", label: "Arrival date", asc: "Oldest first", desc: "Newest first" },
+  { key: "name", label: "Name", asc: "A–Z", desc: "Z–A", short: { asc: "A–Z", desc: "Z–A" } },
+  { key: "quantity", label: "Quantity", asc: "Fewest first", desc: "Most first", short: { asc: "Fewest", desc: "Most" } },
+  { key: "price", label: "Price", asc: "Lowest first", desc: "Highest first", short: { asc: "Lowest", desc: "Highest" } },
+  { key: "arrival", label: "Arrival date", asc: "Oldest first", desc: "Newest first", short: { asc: "Oldest", desc: "Newest" } },
 ];
 export const DEFAULT_DIR = { name: "asc", quantity: "desc", price: "desc", arrival: "desc" };
 
@@ -69,10 +69,10 @@ export function saveSort(page, state) {
 export function sortControl(page, state, onChange) {
   const select = h("select", { class: "nb-input", id: `sort-${page}`, "aria-label": "Sort by" },
     SORT_KEYS.map((k) => h("option", { value: k.key, selected: k.key === state.key }, k.label)));
-  const dirBtn = h("button", { type: "button", class: "nb-btn nb-btn-secondary icon-btn" });
+  const dirBtn = h("button", { type: "button", class: "nb-btn nb-btn-secondary sort-dir" });
   function paintDir() {
     const meta = SORT_KEYS.find((k) => k.key === state.key);
-    dirBtn.replaceChildren(icon(state.dir === "asc" ? "up" : "down", 18), h("span", { class: "small" }, meta[state.dir]));
+    dirBtn.replaceChildren(icon(state.dir === "asc" ? "up" : "down", 16), h("span", { class: "mono" }, meta.short[state.dir]));
     dirBtn.setAttribute("aria-label", `Sort direction: ${meta[state.dir]}`);
     select.value = state.key;
   }
@@ -92,7 +92,7 @@ export function sortControl(page, state, onChange) {
   });
   paintDir();
   const el = h("div", { class: "sort-control" },
-    h("label", { class: "nb-field" }, h("span", { class: "nb-label" }, "Sort"), select), dirBtn);
+    h("label", { class: "nb-field" }, h("span", { class: "nb-label" }, "Sort by"), select), dirBtn);
   return {
     el,
     setFromHeader(key) {
@@ -109,5 +109,5 @@ export function sortHeader(label, key, state, control) {
   return h("button", {
     type: "button", class: "th-sort", "data-active": active ? "true" : "false",
     "aria-label": `Sort by ${label}`, onclick: () => control.setFromHeader(key),
-  }, label, active ? icon(state.dir === "asc" ? "up" : "down", 12) : null);
+  }, label, active ? icon(state.dir === "asc" ? "up" : "down", 13) : null);
 }

@@ -1,6 +1,7 @@
 // How pricing works: the rules in plain English, a page guide and the backup guide.
 import { h, clear } from "../dom.js";
 import { icon } from "../icons.js";
+import { pageHead } from "../ui.js";
 
 export async function mount(container) {
   clear(container);
@@ -9,8 +10,7 @@ export async function mount(container) {
   const kbd = (k) => h("kbd", null, k);
 
   container.append(
-    h("div", { class: "page-head" }, h("div", { class: "page-head-titles" }, h("h1", null, "How pricing works"),
-      h("p", { class: "muted" }, "You type five things. EasyFit Pricing works out every price from them."))),
+    pageHead("How pricing works", "You type five things. EasyFit Pricing works out every price from them."),
     h("div", { class: "help" },
       h("section", { class: "nb-card" }, h("div", { class: "nb-card-head nb-tone-yellow" }, icon("info", 22), "What you enter"),
         h("div", { class: "nb-card-body" }, h("ul", null,

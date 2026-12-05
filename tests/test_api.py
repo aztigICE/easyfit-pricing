@@ -300,6 +300,13 @@ def test_report_preview_and_download(api, clock):
     assert p["report_date"] == "2026-11-09" and p["items"] == 2
     assert p["filename"] == "EasyFit Pricing report 2026-11-09.xlsx"
     assert p["history_to"] == "2026-11-09" and p["outlook_from"] == "2026-11-10"
+    assert [r["name"] for r in p["sheet_rows"]] == ["=1+1", "Alpha"] and p["sheet_more"] == 0
+    # Alpha held ₱500 for 3 days twice (Mon 2 → Thu 5 → Mon 9): marked down on the report date
+    assert p["sheet_rows"][1] == {"name": "Alpha", "price": 450, "status": None, "stock_left": 3,
+                                  "next_price": 450, "marked_down": True}
+    assert p["sheet_rows"][0]["marked_down"] is True
+    by_price = ok(api.get_report_preview(None, "price", "desc"))
+    assert [r["name"] for r in by_price["sheet_rows"]] == ["Alpha", "=1+1"]
     wb = _wb_from(ok(api.download_report()))
     assert wb.sheetnames == ["Price list", "Price history", "Price outlook"]
     ws = wb["Price list"]

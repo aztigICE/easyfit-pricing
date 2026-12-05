@@ -27,8 +27,7 @@ from api import MAX_UPLOAD_BYTES, Api
 APP_NAME = "EasyFit Pricing"
 WEB_DIR = Path(__file__).resolve().parent / "web"
 WRITE_CHUNK = 16 * 1024
-LIGHT_BG = "#FFF8E7"
-DARK_BG = "#121212"
+WINDOW_BG = "#FFF8E7"
 CSP = (
     "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data: blob:; "
     "font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'none'; "
@@ -45,21 +44,6 @@ def public_endpoints(api: Api) -> dict:
         for name, fn in inspect.getmembers(type(api), predicate=inspect.isfunction)
         if not name.startswith("_")
     }
-
-
-def windows_prefers_dark() -> bool:
-    if sys.platform != "win32":
-        return False
-    try:
-        import winreg
-
-        key = winreg.OpenKey(winreg.HKEY_CURRENT_USER,
-                             r"Software\Microsoft\Windows\CurrentVersion\Themes\Personalize")
-        value, _ = winreg.QueryValueEx(key, "AppsUseLightTheme")
-        winreg.CloseKey(key)
-        return value == 0
-    except OSError:
-        return False
 
 
 # --------------------------------------------------------------------------- serve mode
@@ -213,7 +197,6 @@ class WindowDialogs:
 def run_desktop(api: Api, dialogs: WindowDialogs, debug: bool) -> None:
     import webview
 
-    dark = windows_prefers_dark()
     window = webview.create_window(
         APP_NAME,
         url=str(WEB_DIR / "index.html"),
@@ -221,7 +204,7 @@ def run_desktop(api: Api, dialogs: WindowDialogs, debug: bool) -> None:
         width=1360,
         height=860,
         min_size=(1080, 640),
-        background_color=DARK_BG if dark else LIGHT_BG,
+        background_color=WINDOW_BG,
         text_select=True,
     )
     dialogs.window = window

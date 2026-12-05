@@ -2,9 +2,9 @@
 import { h, clear } from "../dom.js";
 import { icon } from "../icons.js";
 import { call } from "../api.js";
-import { fmtDay, isSunday, toSellingDay, peso, int, plural } from "../format.js";
+import { fmtDay, isSunday, toSellingDay, peso, int, plural, sellingDaysBetween } from "../format.js";
 import { loadSort, sortControl, sortHeader, sortRows } from "../sort.js";
-import { toast, showError, confirmDialog, promptDialog, openDialog, priceChip, menuButton, field } from "../ui.js";
+import { toast, showError, confirmDialog, promptDialog, openDialog, priceChip, menuButton, field, pageHead, stockMeter } from "../ui.js";
 
 let ctx = null;
 let root = null;
@@ -42,11 +42,11 @@ async function load() {
 
 function render() {
   clear(root);
+  const inStock = data.rows.reduce((a, r) => a + (r.stock_left || 0), 0);
   root.append(
-    h("div", { class: "page-head" },
-      h("div", { class: "page-head-titles" }, h("h1", null, "Items"),
-        h("p", { class: "muted" }, data.rows.length ? `${plural(data.rows.length, "item")} on the price list` : "Add your first arrival to get started.")),
-      h("div", { class: "page-head-actions" }, data.rows.length ? sorter.el : null)),
+    pageHead("Items",
+      data.rows.length ? `${plural(data.rows.length, "item")} on the price list · ${plural(inStock, "piece")} in stock` : "Add your first arrival to get started.",
+      data.rows.length ? sorter.el : null),
     addForm());
   tableHost = h("div", { class: "table-card" });
   if (data.rows.length) {
@@ -61,9 +61,9 @@ function addForm() {
   const listId = "item-names";
   const names = h("datalist", { id: listId }, data.names.map((n) => h("option", { value: n })));
   const name = h("input", { class: "nb-input", type: "text", list: listId, value: draft.name, maxlength: 60, autocomplete: "off", placeholder: "e.g. Floral dress", required: true });
-  const inventory = h("input", { class: "nb-input num", type: "number", min: 1, step: 1, value: draft.inventory, placeholder: "Pieces", required: true });
+  const inventory = h("input", { class: "nb-input num", type: "number", min: 1, step: 1, value: draft.inventory, placeholder: "e.g. 120", required: true });
   const date = h("input", { class: "nb-input", type: "date", value: draft.date, required: true });
-  const price = h("input", { class: "nb-input num", type: "number", min: 25, step: 25, value: draft.price, placeholder: "₱ multiple of 25", required: true });
+  const price = h("input", { class: "nb-input num", type: "number", min: 25, step: 25, value: draft.price, placeholder: "Multiple of 25", required: true, "aria-label": "Arrival price in pesos" });
   const hint = h("div", { class: "form-hint-row nb-hint" });
   const err = (msg) => { hint.replaceChildren(h("span", { class: "nb-hint nb-hint-error" }, msg)); };
   const note = (msg) => { hint.replaceChildren(msg ? h("span", null, msg) : ""); };
@@ -94,8 +94,9 @@ function addForm() {
 
   const submit = h("button", { type: "submit", class: "nb-btn" }, icon("plus", 18), "Add arrival");
   const form = h("form", { class: "add-form", novalidate: true },
-    field("Item name", name), field("Initial inventory", inventory), field("Arrival date", date), field("Arrival price", price),
-    submit, hint, names);
+    field("Item name", name), field("Pieces", inventory), field("Arrival date", date),
+    field("Arrival price", h("div", { class: "nb-input-affix" }, h("span", { class: "affix", "aria-hidden": "true" }, "₱"), price)),
+    h("div", { class: "form-actions" }, submit, hint), names);
   form.addEventListener("submit", async (e) => {
     e.preventDefault();
     const n = name.value.trim();
@@ -137,8 +138,9 @@ function addForm() {
       submit.disabled = false;
     }
   });
-  return h("section", { class: "nb-card", "aria-label": "Add arrival", style: null },
-    h("div", { class: "nb-card-head nb-tone-yellow" }, icon("package", 22), "Add arrival"),
+  return h("section", { class: "nb-card add-card", "aria-label": "Add arrival" },
+    h("div", { class: "nb-card-head nb-tone-yellow" }, icon("package", 22), "Add arrival",
+      h("span", { class: "head-note" }, "New batches start at their arrival price and step down ₱25 at a time.")),
     h("div", { class: "nb-card-body" }, form));
 }
 
@@ -149,31 +151,34 @@ function renderTable() {
   const rows = sortRows(data.rows, sortState.key, sortState.dir);
   const tbody = h("tbody");
   for (const row of rows) {
-    const arrival = h("div", { class: "item-name" }, h("span", { class: "nowrap" }, fmtDay(row.arrival_date, true)),
-      row.shifted ? h("span", { class: "sub" }, `On sale ${fmtDay(row.start_date)}`) : null);
+    const today = ctx.today;
+    let since;
+    if (row.start_date > today) since = `On sale ${fmtDay(row.start_date)}`;
+    else if (row.start_date === today) since = row.shifted ? "On sale today" : "Arrived today";
+    else since = `${plural(sellingDaysBetween(row.start_date, today), "selling day")}${row.shifted ? ` · from ${fmtDay(row.start_date)}` : ""}`;
+    const arrival = h("div", { class: "item-name" }, h("span", { class: "nowrap" }, fmtDay(row.arrival_date, true)), h("span", { class: "sub" }, since));
     let priceCell;
     if (row.price !== null) {
-      priceCell = h("div", { class: "item-name" }, priceChip(row.price, row.old_price),
-        row.next_price !== null && row.next_price !== row.price
-          ? h("span", { class: "sub" }, `Next ${peso(row.next_price)} · ${row.next_reason}`)
-          : h("span", { class: "sub" }, row.next_reason));
+      const reason = row.next_reason === "Hold" ? "Hold tomorrow" : row.next_reason;
+      priceCell = h("div", { class: "cell-stack" }, priceChip(row.price, row.old_price),
+        h("span", { class: "reason" }, row.next_price !== null && row.next_price !== row.price
+          ? `Next ${peso(row.next_price)} · ${row.next_reason}` : reason));
     } else {
-      priceCell = h("span", { class: "chip-sold-out" }, row.status);
+      priceCell = h("span", { class: row.status === "Sold out" ? "chip-sold-out" : "nb-badge nb-tone-mint" }, row.status);
     }
     const nb = row.next_batch;
     const next = nb ? h("div", { class: "item-name" },
       h("span", null, `Batch ${nb.batch_num} · ${plural(nb.initial_inventory, "pc")} at ${peso(nb.arrival_price)}`),
-      h("span", { class: "sub" }, `From ${nb.tentative ? "~" : ""}${fmtDay(nb.start_date)}`)) : h("span", { class: "muted" }, "—");
+      h("span", { class: "sub" }, `From ${nb.tentative ? "~" : ""}${fmtDay(nb.start_date)}`)) : h("span", { class: "steady" }, "None planned");
     tbody.append(h("tr", null,
       h("th", { scope: "row" }, h("div", { class: "item-name" }, h("span", null, row.name),
         row.batch_count > 1 ? h("span", { class: "sub" }, `Batch ${row.batch_num} of ${row.batch_count}`) : null)),
       h("td", null, arrival),
       h("td", { class: "r num" }, peso(row.arrival_price)),
-      h("td", { class: "r num" }, int(row.initial_inventory)),
-      h("td", { class: "r num" }, int(row.sold)),
-      h("td", { class: "r num" }, row.stock_left === 0 ? h("span", { class: "chip-sold-out" }, "0") : int(row.stock_left)),
-      h("td", { class: "r num" }, priceCell),
-      h("td", null, next),
+      h("td", { class: "r" }, h("span", { class: "frac" }, int(row.sold), h("span", { class: "of" }, ` / ${int(row.initial_inventory)}`))),
+      h("td", null, h("span", { class: "stock" }, stockMeter(row.stock_left, row.initial_inventory), int(row.stock_left))),
+      h("td", { class: "r" }, priceCell),
+      h("td", { class: "next-batch" }, next),
       h("td", { class: "row-menu-cell" }, menuButton(`Actions for ${row.name}`, [
         { label: "Rename", icon: "pencil", run: () => rename(row) },
         { label: "Correct sales", icon: "list", run: () => correctSales(row) },
@@ -183,10 +188,10 @@ function renderTable() {
       ]))));
   }
   const th = (label, cls, key) => h("th", { scope: "col", class: cls }, key ? sortHeader(label, key, sortState, sorter) : label);
-  clear(tableHost).append(h("div", { class: "table-scroll" }, h("table", { class: "grid" },
+  clear(tableHost).append(h("div", { class: "table-scroll" }, h("table", { class: "grid items" },
     h("thead", null, h("tr", null,
-      th("Item", "", "name"), th("Arrival date", "", "arrival"), th("Arrival price", "r"), th("Initial inventory", "r"),
-      th("Sold", "r"), th("Stock left", "r", "quantity"), th("Price today", "r", "price"), th("Next batch", ""),
+      th("Item", "", "name"), th("Arrived", "", "arrival"), th("Start price", "r"),
+      th("Sold", "r"), th("Stock left", "", "quantity"), th("Price today", "r", "price"), th("Next batch", ""),
       h("th", { scope: "col" }, h("span", { class: "visually-hidden" }, "Actions")))),
     tbody)));
 }

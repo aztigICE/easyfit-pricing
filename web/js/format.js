@@ -57,6 +57,21 @@ export function fmtDay(iso, withYear = false) {
   return withYear ? `${base} ${d.getFullYear()}` : base;
 }
 
+const MONTHS_LONG = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
+
+/** "December 2026" */
+export function monthYear(iso) {
+  const d = parseISO(iso);
+  return `${MONTHS_LONG[d.getMonth()]} ${d.getFullYear()}`;
+}
+
+/** Selling days (Mon–Sat) from `start` up to but not including `end`. */
+export function sellingDaysBetween(start, end) {
+  let n = 0;
+  for (let d = start; d < end; d = addDays(d, 1)) if (!isSunday(d)) n += 1;
+  return n;
+}
+
 export function fmtShort(iso) {
   const d = parseISO(iso);
   return `${d.getDate()} ${MONTHS[d.getMonth()]}`;

@@ -70,5 +70,6 @@ Ctrl+1 to Ctrl+7 switch screens, and Ctrl+S saves on Daily sales.
 | `api.py` | JSON API used by the window and by `--serve` |
 | `main.py` | Launcher |
 | `web/` | Plain HTML, CSS and JS modules; works fully offline under a strict CSP |
+| `web/fonts/` | Space Grotesk and Space Mono, bundled locally (SIL Open Font License, see the OFL files) |
 | `design-system/` | Neobrutalism tokens and components the UI is built on |
 | `tests/` | pytest suite |

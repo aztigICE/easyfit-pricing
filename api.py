@@ -28,6 +28,7 @@ HISTORY_SELLING_DAYS = 30
 THREE_WEEK_CALENDAR_DAYS = 21
 THREE_WEEK_LOOKBACK_DAYS = 60
 REPORT_WINDOW_DAYS = 30
+REPORT_PREVIEW_ROWS = 6
 MAX_UPLOAD_BYTES = 256 * 1024 * 1024
 
 
@@ -620,10 +621,15 @@ class Api:
         return data["filename"], reports.workbook_bytes(wb)
 
     @endpoint()
-    def get_report_preview(self, report_day: str | None = None) -> dict:
-        data = self._report_data(report_day)
+    def get_report_preview(self, report_day: str | None = None, sort_key="name", sort_dir=None) -> dict:
+        data = self._report_data(report_day, sort_key, sort_dir)
         hd, od = data["history_days"], data["outlook_days"]
         markdowns = sum(sum(r["markdowns"]) for r in data["outlook"])
+        marked_today = {r["item_id"]: bool(hd and hd[-1] == data["report_date"] and r["markdowns"][-1])
+                        for r in data["history"]}
+        sheet_rows = [{"name": r["name"], "price": r["price"], "status": r["status"], "stock_left": r["stock_left"],
+                       "next_price": r["next_price"], "marked_down": marked_today[r["item_id"]]}
+                      for r in data["price_list"]]
         return {
             "report_date": data["report_date"],
             "filename": data["filename"],
@@ -633,6 +639,8 @@ class Api:
             "outlook_from": od[0] if od else None, "outlook_to": od[-1] if od else None,
             "outlook_days": len(od),
             "outlook_markdowns": markdowns,
+            "sheet_rows": sheet_rows[:REPORT_PREVIEW_ROWS],
+            "sheet_more": max(0, len(sheet_rows) - REPORT_PREVIEW_ROWS),
             "mode": self._mode,
         }
 
