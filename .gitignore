@@ -12,3 +12,4 @@ __pycache__/
 *.db-journal
 *.db-wal
 *.tmp
+backups/

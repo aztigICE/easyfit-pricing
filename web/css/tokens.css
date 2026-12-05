@@ -1,0 +1,107 @@
+/* Neobrutal design tokens (from design-system/tokens.json) as custom properties.
+   Light is the default; dark applies via [data-theme="dark"] (set before paint by
+   js/theme-init.js) or, without script, via prefers-color-scheme. */
+
+:root,
+[data-theme="light"] {
+  color-scheme: light;
+  --bg: #fff8e7;
+  --surface: #ffffff;
+  --surface-alt: #f3ead3;
+  --ink: #111111;
+  --ink-muted: #4a4640;
+  --border: #111111;
+  --on-accent: #111111;
+  --yellow: #ffd23f;
+  --pink: #ff7eb6;
+  --blue: #5b8cff;
+  --green: #3ddc84;
+  --red: #ff5c4d;
+  --lavender: #b9a7ff;
+  --shadow-sm: 2px 2px 0 0 #111111;
+  --shadow-md: 4px 4px 0 0 #111111;
+  --shadow-lg: 8px 8px 0 0 #111111;
+}
+
+[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #121212;
+  --surface: #1e1e1e;
+  --surface-alt: #2a2a2a;
+  --ink: #f7f1e3;
+  --ink-muted: #b9b3a5;
+  --border: #f7f1e3;
+  --shadow-sm: 2px 2px 0 0 #f7f1e3;
+  --shadow-md: 4px 4px 0 0 #f7f1e3;
+  --shadow-lg: 8px 8px 0 0 #f7f1e3;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    color-scheme: dark;
+    --bg: #121212;
+    --surface: #1e1e1e;
+    --surface-alt: #2a2a2a;
+    --ink: #f7f1e3;
+    --ink-muted: #b9b3a5;
+    --border: #f7f1e3;
+    --shadow-sm: 2px 2px 0 0 #f7f1e3;
+    --shadow-md: 4px 4px 0 0 #f7f1e3;
+    --shadow-lg: 8px 8px 0 0 #f7f1e3;
+  }
+}
+
+:root {
+  /* spacing */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-6: 24px;
+  --space-8: 32px;
+  --space-12: 48px;
+  /* radius */
+  --radius-none: 0px;
+  --radius-sm: 4px;
+  --radius-md: 8px;
+  --radius-pill: 999px;
+  /* stroke */
+  --stroke-thin: 2px;
+  --stroke-bold: 3px;
+  /* type: design-system faces when installed locally, else Windows faces. No remote fonts. */
+  --font-sans: "Space Grotesk", "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif;
+  --font-mono: "Space Mono", "Cascadia Code", "Cascadia Mono", Consolas, ui-monospace, monospace;
+
+  /* type scale (tokens.json → type.groups) */
+  --fs-display: 56px;  --lh-display: 56px;
+  --fs-h1: 40px;       --lh-h1: 44px;
+  --fs-h2: 28px;       --lh-h2: 32px;
+  --fs-h3: 20px;       --lh-h3: 26px;
+  --fs-body: 16px;     --lh-body: 24px;
+  --fs-small: 14px;    --lh-small: 20px;
+  --fs-label: 12px;    --lh-label: 16px;
+  --fs-code: 14px;     --lh-code: 20px;
+  --tracking-label: 0.08em;
+
+  /* app roles built only from tokens */
+  --markdown: var(--pink);          /* reserved: price markdowns only */
+  --focus: var(--blue);
+  --accent-primary: var(--yellow);
+  --sidebar-w: 216px;
+
+  /* motion */
+  --dur-press: 100ms;
+  --dur-fast: 140ms;
+  --dur: 220ms;
+  --dur-slow: 360ms;
+  --ease: cubic-bezier(0.2, 0, 0, 1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --dur-press: 0ms;
+    --dur-fast: 0ms;
+    --dur: 0ms;
+    --dur-slow: 0ms;
+  }
+}

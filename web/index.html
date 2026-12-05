@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <title>EasyFit Pricing</title>
+  <script src="js/theme-init.js"></script>
+  <link rel="stylesheet" href="css/tokens.css">
+  <link rel="stylesheet" href="css/components.css">
+  <link rel="stylesheet" href="css/app.css">
+  <script type="module" src="js/app.js"></script>
+</head>
+<body>
+  <div class="app">
+    <aside class="sidebar" aria-label="Main">
+      <div class="brand">
+        <span id="brand-icon"></span>
+        <div>
+          <div class="brand-name">EasyFit</div>
+          <div class="brand-sub">Pricing</div>
+        </div>
+      </div>
+      <nav id="nav" class="stack" aria-label="Pages"></nav>
+      <div class="sidebar-bottom">
+        <div class="sidebar-tools" id="sidebar-tools"></div>
+        <div id="nav-bottom" class="nav-group"></div>
+      </div>
+    </aside>
+    <main id="main" class="main" tabindex="-1"></main>
+  </div>
+  <div id="toasts" class="toasts" role="status" aria-live="polite"></div>
+  <div id="tooltip" class="tooltip" role="tooltip"></div>
+  <input id="restore-file" type="file" accept=".db" hidden>
+</body>
+</html>

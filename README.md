@@ -1,0 +1,74 @@
+# EasyFit Pricing
+
+An offline Windows 11 desktop app that tells a clothing shop what to charge for each item today.
+The owner enters only the item name, arrival date, number of pieces, arrival price and the pieces
+sold each day; every price is calculated from those.
+
+## Pricing rules
+
+- Prices move in ₱25 steps. After each selling day the suggested price is
+  `arrival_price × pieces_left ÷ initial_inventory`. When the current price is at least ₱25 above
+  it, the price drops one step. The comparison uses exact integer math:
+  `(current_price - 25) * initial_inventory >= arrival_price * (initial_inventory - sold_to_date)`.
+- If a price has been held for 3 selling days, it drops one step anyway.
+- After 2 selling days at ₱25, the price makes its last drop to ₱10 and stays there.
+- Sundays are closed. Sunday dates are rejected or moved to Monday, and Saturday is followed directly by Monday.
+- A restock of an existing item is a new batch. It waits until the previous batch sells out or reaches ₱10,
+  then starts at its own arrival price.
+- Days with no entry count as 0 sold. Items whose latest batch sold out more than 60 days ago are hidden.
+
+## Requirements
+
+- Windows 10/11 with the Microsoft Edge WebView2 runtime (included with Windows 11)
+- Python 3.11 or newer
+
+```powershell
+python -m venv .venv
+.venv\Scripts\pip install -r requirements.txt
+```
+
+## Running
+
+| Command | What it does |
+| --- | --- |
+| `python main.py` | Desktop app (pywebview window, minimum 1080×640) |
+| `python main.py --serve --db tmp_demo.db` | Same UI in a browser at `http://127.0.0.1:8765` (loopback only) |
+| `python main.py --debug` | Desktop app with developer tools |
+| `pytest -v` | Test suite |
+
+By default, data is stored in `%LOCALAPPDATA%\EasyFit Pricing\easyfit.db`. Use `--db <path>` to choose another file.
+
+## Screens
+
+Ctrl+1 to Ctrl+7 switch screens, and Ctrl+S saves on Daily sales.
+
+1. **Daily sales**: enter pieces sold for a date, with live prices and the remaining stock.
+2. **Items**: add arrivals and restocks, rename an item, correct sales, and delete the newest batch or a whole item.
+3. **Pricing calendar**: a forecast of upcoming prices and the history of the last 30 selling days.
+4. **Performance**: one item's price staircase and its daily sales.
+5. **3-week history**: 18 selling days of prices for every batch.
+6. **Excel report**: a 3-sheet workbook (Price list, Price history, Price outlook).
+7. **How pricing works**: the rules in plain language.
+
+## Safety and backups
+
+- Every save is all-or-nothing: if any row is invalid, nothing is written.
+- On open, the app runs `PRAGMA quick_check`. It also warns if the computer clock has moved backwards
+  or jumped more than 14 days.
+- A daily backup is kept beside the database in `backups\`, and the last 60 are kept.
+  A backup is also taken before every delete, and the last 20 of those are kept.
+- **Export backup** and **Restore backup** are in the sidebar. A restored file is integrity-checked first,
+  and the current database is backed up before it is replaced.
+
+## Project layout
+
+| Path | Role |
+| --- | --- |
+| `pricing.py` | Pure pricing, replay and projection engine |
+| `storage.py` | SQLite schema, migrations, validation, backups |
+| `reports.py` | Excel workbook builder (openpyxl) |
+| `api.py` | JSON API used by the window and by `--serve` |
+| `main.py` | Launcher |
+| `web/` | Plain HTML, CSS and JS modules; works fully offline under a strict CSP |
+| `design-system/` | Neobrutalism tokens and components the UI is built on |
+| `tests/` | pytest suite |
