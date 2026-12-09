@@ -22,13 +22,13 @@ PERCENT = "0%"
 DATE_FMT = "ddd d mmm yyyy"
 SHORT_DATE_FMT = "ddd d mmm"
 
-INK = "111111"
-HEADER_FILL = PatternFill("solid", fgColor="FFD23F")   # design-system yellow
-MARKDOWN_FILL = PatternFill("solid", fgColor="FF7EB6")  # design-system pink, markdowns only
+INK = "101828"                                          # design-system ink
+HEADER_FILL = PatternFill("solid", fgColor="F2F4F7")   # design-system grey 100
+MARKDOWN_FILL = PatternFill("solid", fgColor="FEE4E2")  # red tint, markdowns only (a step darker than Red 50 so it prints)
 TITLE_FONT = Font(bold=True, size=14, color=INK)
 HEADER_FONT = Font(bold=True, color=INK)
-MARKDOWN_FONT = Font(bold=True, color=INK)
-THIN = Side(style="thin", color=INK)
+MARKDOWN_FONT = Font(bold=True, color="B42318")         # design-system red text
+THIN = Side(style="thin", color="D0D5DD")
 BOX = Border(left=THIN, right=THIN, top=THIN, bottom=THIN)
 
 
@@ -167,10 +167,10 @@ def build_workbook(
         _print_setup(ws, "2:2")
 
     span = lambda days: (f"{days[0]:%a %d %b} – {days[-1]:%a %d %b %Y}" if days else "no selling days")
-    grid("Price history", f"Prices over the past month ({span(history_days)}). Pink = marked down that day.",
+    grid("Price history", f"Prices over the past month ({span(history_days)}). Red = marked down that day.",
          history_days, history_rows, [], [("Sold", "sold")])
     grid("Price outlook",
-         f"Expected prices for the next month ({span(outlook_days)}) if nothing more sells. Pink = markdown.",
+         f"Expected prices for the next month ({span(outlook_days)}) if nothing more sells. Red = markdown.",
          outlook_days, outlook_rows, [(f"Price {report_date:%a %d %b}", "price")], [])
     return wb
 

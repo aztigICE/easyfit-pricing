@@ -65,10 +65,10 @@ def test_frozen_panes_and_print_setup():
 def test_markdowns_highlighted_and_unpriced_text():
     wb = build()
     ws = wb["Price list"]
-    assert ws.cell(3, 12).fill.fgColor.rgb.endswith("FF7EB6")
+    assert ws.cell(3, 12).fill.fgColor.rgb.endswith("FEE4E2")
     assert ws.cell(4, 11).value == "Sold out"
     hist = wb["Price history"]
-    assert hist.cell(3, 3).fill.fgColor.rgb.endswith("FF7EB6")
+    assert hist.cell(3, 3).fill.fgColor.rgb.endswith("FEE4E2")
     assert hist.cell(3, 2).fill.fgColor.rgb in (None, "00000000")
     assert hist.cell(4, 3).value is None
     assert hist.cell(3, 4).value == 139  # Sold column after the days

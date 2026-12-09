@@ -4,10 +4,10 @@ import { h } from "./dom.js";
 import { icon } from "./icons.js";
 
 export const SORT_KEYS = [
-  { key: "name", label: "Name", asc: "A–Z", desc: "Z–A", short: { asc: "A–Z", desc: "Z–A" } },
-  { key: "quantity", label: "Quantity", asc: "Fewest first", desc: "Most first", short: { asc: "Fewest", desc: "Most" } },
-  { key: "price", label: "Price", asc: "Lowest first", desc: "Highest first", short: { asc: "Lowest", desc: "Highest" } },
-  { key: "arrival", label: "Arrival date", asc: "Oldest first", desc: "Newest first", short: { asc: "Oldest", desc: "Newest" } },
+  { key: "name", label: "Name", asc: "A–Z", desc: "Z–A", short: { asc: "Name A–Z", desc: "Name Z–A" } },
+  { key: "quantity", label: "Quantity", asc: "Fewest first", desc: "Most first", short: { asc: "Fewest in stock", desc: "Most in stock" } },
+  { key: "price", label: "Price", asc: "Lowest first", desc: "Highest first", short: { asc: "Lowest price", desc: "Highest price" } },
+  { key: "arrival", label: "Arrival date", asc: "Oldest first", desc: "Newest first", short: { asc: "Oldest arrival", desc: "Newest arrival" } },
 ];
 export const DEFAULT_DIR = { name: "asc", quantity: "desc", price: "desc", arrival: "desc" };
 
@@ -63,36 +63,26 @@ export function saveSort(page, state) {
 }
 
 /**
- * Sort picker + direction toggle. `state` is mutated; `onChange()` re-renders.
- * Returns {el, setFromHeader(key)} so table headers can drive it too.
+ * One sort picker holding both the key and the direction ("Sort: Name A–Z").
+ * `state` is mutated; `onChange()` re-renders. Returns {el, setFromHeader(key)} so table headers can drive it too.
  */
 export function sortControl(page, state, onChange) {
-  const select = h("select", { class: "nb-input", id: `sort-${page}`, "aria-label": "Sort by" },
-    SORT_KEYS.map((k) => h("option", { value: k.key, selected: k.key === state.key }, k.label)));
-  const dirBtn = h("button", { type: "button", class: "nb-btn nb-btn-secondary sort-dir" });
-  function paintDir() {
-    const meta = SORT_KEYS.find((k) => k.key === state.key);
-    dirBtn.replaceChildren(icon(state.dir === "asc" ? "up" : "down", 16), h("span", { class: "mono" }, meta.short[state.dir]));
-    dirBtn.setAttribute("aria-label", `Sort direction: ${meta[state.dir]}`);
-    select.value = state.key;
-  }
+  const options = SORT_KEYS.flatMap((k) => [DEFAULT_DIR[k.key], DEFAULT_DIR[k.key] === "asc" ? "desc" : "asc"]
+    .map((dir) => h("option", { value: `${k.key}:${dir}` }, `Sort: ${k.short[dir]}`)));
+  const select = h("select", { class: "nb-input sort-select", id: `sort-${page}`, "aria-label": "Sort rows" }, options);
   function commit() {
     saveSort(page, state);
-    paintDir();
+    select.value = `${state.key}:${state.dir}`;
     onChange();
   }
   select.addEventListener("change", () => {
-    state.key = select.value;
-    state.dir = DEFAULT_DIR[state.key];
+    const [key, dir] = select.value.split(":");
+    state.key = key;
+    state.dir = dir;
     commit();
   });
-  dirBtn.addEventListener("click", () => {
-    state.dir = state.dir === "asc" ? "desc" : "asc";
-    commit();
-  });
-  paintDir();
-  const el = h("div", { class: "sort-control" },
-    h("label", { class: "nb-field" }, h("span", { class: "nb-label" }, "Sort by"), select), dirBtn);
+  select.value = `${state.key}:${state.dir}`;
+  const el = select;
   return {
     el,
     setFromHeader(key) {

@@ -4,7 +4,7 @@ import { icon } from "../icons.js";
 import { call } from "../api.js";
 import { fmtDay, weekday, fmtShort, peso, int, plural, prevSellingDay, nextSellingDay, parseISO } from "../format.js";
 import { loadSort, sortControl, sortHeader, sortRows } from "../sort.js";
-import { showError, showTip, hideTip, pageHead, field } from "../ui.js";
+import { showError, showTip, hideTip, pageHead, dateGroup } from "../ui.js";
 
 let ctx = null;
 let root = null;
@@ -47,19 +47,19 @@ function render() {
   const atEnd = data.end_date >= data.today || nextSellingDay(data.end_date) > data.today;
   root.append(
     pageHead("3-week history", `${fmtDay(data.days[0])} – ${fmtDay(data.end_date, true)} · ${plural(data.days.length, "selling day")}`,
-      h("div", { class: "date-control" },
-        h("button", { type: "button", class: "nb-btn nb-btn-secondary icon-btn", disabled: atStart, "aria-label": "One selling day earlier", onclick: () => { endDate = prevSellingDay(data.end_date); load(); } }, icon("left", 18)),
-        field("Ends on", input),
-        h("button", { type: "button", class: "nb-btn nb-btn-secondary icon-btn", disabled: atEnd, "aria-label": "One selling day later", onclick: () => { endDate = nextSellingDay(data.end_date); load(); } }, icon("right", 18)),
-        h("button", { type: "button", class: "nb-btn nb-btn-secondary", disabled: data.end_date === data.today, onclick: () => { endDate = null; load(); } }, "Today")),
+      data.end_date === data.today ? null
+        : h("button", { type: "button", class: "nb-btn nb-btn-secondary", onclick: () => { endDate = null; load(); } }, "Back to today"),
+      dateGroup(
+        h("button", { type: "button", class: "nb-btn icon-btn", disabled: atStart, "aria-label": "One selling day earlier", onclick: () => { endDate = prevSellingDay(data.end_date); load(); } }, icon("left", 18)),
+        input,
+        h("button", { type: "button", class: "nb-btn icon-btn", disabled: atEnd, "aria-label": "One selling day later", onclick: () => { endDate = nextSellingDay(data.end_date); load(); } }, icon("right", 18))),
       sorter.el),
     h("div", { class: "legend-row" },
       h("div", { class: "legend" },
         h("span", null, h("span", { class: "swatch md" }), "Marked down that day"),
-        h("span", null, h("span", { class: "nb-badge nb-badge-sm new-badge" }, "New"), "Batch arrived"),
-        h("span", null, h("span", { class: "swatch hatch" }), "Not in stock yet"),
-        h("span", null, h("span", { class: "no-entry-sample" }, "no entry"), "Sales not entered")),
-      h("span", { class: "legend-note" }, `Restocks show one row per batch · look back up to 60 days (to ${fmtDay(data.earliest)})`)));
+        h("span", null, h("span", { class: "dot" }), "Batch arrived"),
+        h("span", null, h("span", { class: "swatch before" }), "Not in stock yet")),
+      h("span", { class: "legend-note", title: `Earliest end date: ${fmtDay(data.earliest, true)}` }, "Restocks show one row per batch · look back up to 60 days")));
   if (!data.rows.length) {
     root.append(h("div", { class: "nb-alert nb-tone-neutral" }, "No items were on sale during these three weeks."));
     return;
@@ -78,9 +78,8 @@ function dayCell(row, cell, day, i, seen) {
   }
   const noEntry = cell.sold === null || !cell.has_entry;
   const td = h("td", { class: [...cls, cell.dropped && "is-drop", cell.new_batch && "is-start", noEntry && "no-entry"], tabindex: "0" },
-    cell.new_batch ? h("span", { class: "nb-badge nb-badge-sm new-badge cell-label" }, "New") : null,
     h("span", { class: "cell-price" }, peso(cell.price)),
-    h("span", { class: "cell-sub" }, cell.sold === null ? "not saved" : noEntry ? "no entry" : `${cell.sold} sold`));
+    h("span", { class: "cell-sub" }, cell.sold === null ? "Not saved" : noEntry ? "No entry" : `${cell.sold} sold`));
   const lines = () => [`${row.name} · ${fmtDay(day, true)}`, `Price ${peso(cell.price)}${cell.dropped ? " (marked down)" : ""}`,
     cell.sold === null ? "Today — not saved yet" : noEntry ? "No entry — counted as 0 sold" : `${plural(cell.sold, "piece")} sold`,
     cell.new_batch ? `Batch ${row.batch_num} first day on sale` : null];
@@ -94,7 +93,7 @@ function dayCell(row, cell, day, i, seen) {
 function renderGrid() {
   if (!gridHost || !data) return;
   const rows = sortRows(data.rows, sortState.key, sortState.dir);
-  const totalsHead = [["Sold", "quantity"], ["First"], ["Last", "price"], ["Mkdn"], ["Left"]];
+  const totalsHead = [["Sold", "quantity"], ["First"], ["Last", "price"], ["Left"]];
   const head = h("tr", { class: "days" },
     h("th", { scope: "col", class: "sticky-1" }, sortHeader("Item", "name", sortState, sorter)),
     totalsHead.map(([label, key], i) => h("th", { scope: "col", class: ["t", `t${i + 1}`, i === 2 && "t-last", i === totalsHead.length - 1 && "t-end"] },
@@ -120,16 +119,15 @@ function renderGrid() {
         row.multi_batch ? h("span", { class: "sub" }, `Batch ${row.batch_num}`) : null)),
       h("td", { class: "t t1" }, int(t.sold)),
       h("td", { class: "t t2" }, peso(t.first_price)),
-      h("td", { class: "t t3 t-last" }, t.last_price < t.first_price
-        ? h("span", { class: "price" }, h("s", { class: "old-price" }, peso(t.first_price)), h("span", { class: "markdown" }, peso(t.last_price)))
-        : h("span", { class: "price" }, peso(t.last_price))),
-      h("td", { class: "t t4" }, int(t.markdowns)),
-      h("td", { class: "t t5 t-end" }, int(t.stock_left)),
+      h("td", { class: "t t3 t-last", title: `${plural(t.markdowns, "markdown")} in this window` }, t.markdowns
+        ? [h("span", { class: "markdown" }, peso(t.last_price)), h("span", { class: "muted" }, ` · ${t.markdowns}↓`)]
+        : peso(t.last_price)),
+      h("td", { class: "t t4 t-end" }, int(t.stock_left)),
       cells);
   }));
   const wrap = h("div", { class: "cal-wrap" }, h("table", { class: "grid cal history" }, h("thead", null, head), body));
   const foot = h("div", { class: "cal-foot" },
-    h("span", null, h("strong", null, plural(sold, "piece")), " sold in this window · ",
+    h("span", null, h("strong", null, `${plural(sold, "piece")} sold`), " in this window · ",
       `${plural(markdowns, "markdown")} across ${plural(markedItems.size, "item")}`),
     h("span", { class: "muted" }, "Hover a day for its price and sales"));
   clear(gridHost).append(wrap, foot);

@@ -56,23 +56,24 @@ function render() {
     reportDate = input.value;
     load();
   });
-  const download = h("button", { type: "button", class: "nb-btn nb-btn-ink nb-btn-block", disabled: !preview.items, onclick: () => doDownload(download) },
-    icon("download", 22), "Download Excel report");
+  const download = h("button", { type: "button", class: "nb-btn nb-btn-lg nb-btn-block", disabled: !preview.items, onclick: () => doDownload(download) },
+    icon("exportDown", 18), "Download Excel report");
   const sheets = [
-    ["1", "yellow", "Price list", `Every item's price on ${fmtDay(preview.report_date)}, stock, suggested price, and the next price with its reason.`],
-    ["2", "pink", "Price history", "Daily prices over the past month. Pink cells are markdowns."],
-    ["3", "mint", "Price outlook", "Expected prices for the next month if nothing more sells."],
+    ["1", "blue", "Price list", `Every item's price on ${fmtDay(preview.report_date)}, stock, suggested price, and the next price with its reason.`],
+    ["2", "red", "Price history", "Daily prices over the past month. Red cells are markdowns."],
+    ["3", "grey", "Price outlook", "Expected prices for the next month if nothing more sells."],
   ];
+  const following = reportDate === null || reportDate === ctx.today;
 
   root.append(
     pageHead("Excel report", "A printable workbook of today's prices, the past month and the month ahead.",
       h("div", { class: "date-control" },
-        field("Report date", input, note),
-        h("button", { type: "button", class: "nb-btn nb-btn-secondary", disabled: !reportDate, onclick: () => { reportDate = null; load(); } }, "Today"))),
+        following ? null : h("button", { type: "button", class: "nb-btn nb-btn-secondary", onclick: () => { reportDate = null; load(); } }, "Back to today"),
+        field("Report date", input, note))),
     h("div", { class: "report-grid" },
       h("section", { class: "nb-card report-card" },
         h("div", { class: "file-head" },
-          h("span", { class: "file-icon", "aria-hidden": "true" }, h("span", null, "XLSX")),
+          h("span", { class: "file-icon", "aria-hidden": "true" }, icon("file", 22)),
           h("div", null,
             h("div", { class: "file-title" }, preview.filename),
             h("div", { class: "file-sub" }, "3 sheets · landscape · one page wide"))),
@@ -82,16 +83,15 @@ function render() {
             h("dt", null, "Items"), h("dd", null, plural(preview.items, "item")),
             h("dt", null, "Past month"), h("dd", null, range(preview.history_from, preview.history_to, preview.history_days)),
             h("dt", null, "Next month"), h("dd", null, range(preview.outlook_from, preview.outlook_to, preview.outlook_days)),
-            h("dt", null, "Expected markdowns"), h("dd", null, h("span", { class: "count-chip" }, int(preview.outlook_markdowns)),
-              preview.outlook_markdowns === 1 ? "markdown" : "markdowns"),
+            h("dt", null, "Expected markdowns"), h("dd", null, h("span", { class: preview.outlook_markdowns ? "count" : "" }, int(preview.outlook_markdowns))),
             h("dt", null, "Order"), h("dd", null, `Same as Items · ${sortMeta.label}, ${sortMeta[sort.dir]}`)),
           preview.items ? null : h("div", { class: "nb-alert nb-tone-neutral" }, "No items to report yet."),
           download)),
-      h("section", { class: "inside", "aria-label": "What's inside" },
-        h("span", { class: "label" }, "What's inside · 3 sheets"),
-        sheets.map(([n, tone, title, text]) => h("div", { class: "sheet-card" },
+      h("section", { class: "inside", "aria-labelledby": "inside-title" },
+        h("h2", { id: "inside-title" }, "What's inside"),
+        h("div", { class: "nb-card sheet-list" }, sheets.map(([n, tone, title, text]) => h("div", { class: "sheet-row" },
           h("span", { class: ["sheet-num", `nb-tone-${tone}`] }, n),
-          h("div", null, h("h3", null, title), h("p", null, text)))),
+          h("div", null, h("h3", null, title), h("p", null, text))))),
         sheetPreview(),
         h("p", { class: "preview-caption" }, "Preview of sheet 1. Prints landscape, one page wide. Names are stored as plain text."))));
 }
@@ -105,7 +105,7 @@ function sheetPreview() {
     h("td", { class: "r" }, r.next_price !== null ? peso(r.next_price) : "—")));
   if (preview.sheet_more) body.push(h("tr", { class: "more" }, h("td", { colspan: "4" }, `+ ${plural(preview.sheet_more, "more item")}`)));
   if (!rows.length) body.push(h("tr", { class: "more" }, h("td", { colspan: "4" }, "No items yet")));
-  return h("div", { class: "sheet-preview" },
+  return h("div", { class: "nb-card sheet-preview" },
     h("table", null,
       h("thead", null, h("tr", null, h("th", { scope: "col" }, "Item"), h("th", { scope: "col", class: "r" }, "Today"),
         h("th", { scope: "col", class: "r" }, "Stock"), h("th", { scope: "col", class: "r" }, "Next"))),

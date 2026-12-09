@@ -1,24 +1,23 @@
 // How pricing works: the rules in plain English, a page guide and the backup guide.
 import { h, clear } from "../dom.js";
-import { icon } from "../icons.js";
 import { pageHead } from "../ui.js";
 
 export async function mount(container) {
   clear(container);
   const rule = (n, title, ...body) => h("div", { class: "rule" }, h("span", { class: "rule-num" }, String(n)), h("div", { class: "stack" }, h("h3", null, title), ...body));
-  const ex = (...lines) => h("div", { class: "example" }, h("span", { class: "label" }, "Example"), ...lines.map((l) => h("span", null, l)));
+  const ex = (...lines) => h("div", { class: "example" }, ...lines.map((l) => h("span", null, `Example: ${l}`)));
   const kbd = (k) => h("kbd", null, k);
 
   container.append(
     pageHead("How pricing works", "You type five things. EasyFit Pricing works out every price from them."),
     h("div", { class: "help" },
-      h("section", { class: "nb-card" }, h("div", { class: "nb-card-head nb-tone-yellow" }, icon("info", 22), "What you enter"),
+      h("section", { class: "nb-card" }, h("div", { class: "nb-card-head" }, h("h2", null, "What you enter")),
         h("div", { class: "nb-card-body" }, h("ul", null,
           h("li", null, h("strong", null, "On Items: "), "item name, initial inventory, arrival date and arrival price (₱25, ₱50, ₱75 …)."),
           h("li", null, h("strong", null, "On Daily sales: "), "pieces sold for each item, once a day.")),
           h("p", null, "Everything else — stock left, % sold, suggested price, today's price and the next selling day's price — is calculated."))),
 
-      h("section", null, h("h2", null, "The pricing rules"),
+      h("section", null, h("h2", null, "The pricing rules"), h("div", { class: "nb-card rules" },
         rule(1, "Selling days are Monday to Saturday",
           h("p", null, "Holidays count as selling days. Sundays are always closed: nothing is sold, nothing arrives and prices don't move. Saturday's next selling day is Monday.")),
         rule(2, "A batch starts at its arrival price",
@@ -34,7 +33,7 @@ export async function mount(container) {
           ex("₱200 on Mon, Tue, Wed with slow sales → ₱175 on Thursday.")),
         rule(6, "One step a day, never below ₱25 — then ₱10",
           h("p", null, "Prices move at most one ₱25 step per selling day, however far behind the suggested price is. The ₱25 rules stop at ₱25. After 2 selling days at ₱25 the price drops to the ₱10 floor and stays there until the batch sells out."),
-          ex("₱50 → ₱50 → ₱50 → ₱25 → ₱25 → ₱10 → ₱10 …"))),
+          ex("₱50 → ₱50 → ₱50 → ₱25 → ₱25 → ₱10 → ₱10 …")))),
 
       h("section", null, h("h2", null, "Restocks"),
         h("p", null, "Adding an arrival with an existing name (any capitals) adds a new batch. Each batch keeps its own arrival price, inventory, suggested price and markdowns."),
@@ -45,11 +44,11 @@ export async function mount(container) {
 
       h("section", null, h("h2", null, "Pages and columns"),
         h("dl", null,
-          h("dt", null, "Daily sales"), h("dd", null, "Pick a date (today by default), type pieces sold, Save sales. Blank boxes save as 0. The yellow banner lists past days with no entry."),
-          h("dt", null, "Inventory at open"), h("dd", null, "Pieces in stock when the shop opened that day."),
-          h("dt", null, "% sold today / % to date"), h("dd", null, "Pieces sold ÷ inventory at open; sold to date ÷ initial inventory."),
-          h("dt", null, "Suggested price after today"), h("dd", null, "Rule 3 using sales up to and including that day."),
-          h("dt", null, "Tomorrow"), h("dd", null, "The next selling day's price and why. A pink price with the old one struck through means a markdown."),
+          h("dt", null, "Daily sales"), h("dd", null, "Pick a date (today by default), type pieces sold, Save sales. Blank boxes save as 0. The red banner lists past days with no entry."),
+          h("dt", null, "Open stock"), h("dd", null, "Pieces in stock when the shop opened that day."),
+          h("dt", null, "Sold today / Sold to date"), h("dd", null, "Pieces sold ÷ inventory at open; sold to date ÷ initial inventory."),
+          h("dt", null, "Suggested"), h("dd", null, "Rule 3 using sales up to and including that day."),
+          h("dt", null, "Tomorrow"), h("dd", null, "The next selling day's price and why. A red price with the old one struck through means a markdown."),
           h("dt", null, "Items"), h("dd", null, "Add arrivals and restocks. The ⋯ menu on each row has Rename, Correct sales, Delete newest batch and Delete item."),
           h("dt", null, "Pricing calendar"), h("dd", null, "Forecast shows each day's price until the last item reaches ₱10 if nothing more sells. History shows the last 30 selling days with pieces sold."),
           h("dt", null, "Performance"), h("dd", null, "One item's current batch: totals, a price staircase with the suggested price and the forecast to ₱10, and daily sales bars."),

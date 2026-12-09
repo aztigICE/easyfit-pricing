@@ -61,7 +61,7 @@ function addForm() {
   const listId = "item-names";
   const names = h("datalist", { id: listId }, data.names.map((n) => h("option", { value: n })));
   const name = h("input", { class: "nb-input", type: "text", list: listId, value: draft.name, maxlength: 60, autocomplete: "off", placeholder: "e.g. Floral dress", required: true });
-  const inventory = h("input", { class: "nb-input num", type: "number", min: 1, step: 1, value: draft.inventory, placeholder: "e.g. 120", required: true });
+  const inventory = h("input", { class: "nb-input num", type: "number", min: 1, step: 1, value: draft.inventory, placeholder: "120", required: true });
   const date = h("input", { class: "nb-input", type: "date", value: draft.date, required: true });
   const price = h("input", { class: "nb-input num", type: "number", min: 25, step: 25, value: draft.price, placeholder: "Multiple of 25", required: true, "aria-label": "Arrival price in pesos" });
   const hint = h("div", { class: "form-hint-row nb-hint" });
@@ -96,7 +96,7 @@ function addForm() {
   const form = h("form", { class: "add-form", novalidate: true },
     field("Item name", name), field("Pieces", inventory), field("Arrival date", date),
     field("Arrival price", h("div", { class: "nb-input-affix" }, h("span", { class: "affix", "aria-hidden": "true" }, "₱"), price)),
-    h("div", { class: "form-actions" }, submit, hint), names);
+    submit, hint, names);
   form.addEventListener("submit", async (e) => {
     e.preventDefault();
     const n = name.value.trim();
@@ -139,7 +139,7 @@ function addForm() {
     }
   });
   return h("section", { class: "nb-card add-card", "aria-label": "Add arrival" },
-    h("div", { class: "nb-card-head nb-tone-yellow" }, icon("package", 22), "Add arrival",
+    h("div", { class: "nb-card-head" }, h("h2", null, "Add arrival"),
       h("span", { class: "head-note" }, "New batches start at their arrival price and step down ₱25 at a time.")),
     h("div", { class: "nb-card-body" }, form));
 }
@@ -164,7 +164,7 @@ function renderTable() {
         h("span", { class: "reason" }, row.next_price !== null && row.next_price !== row.price
           ? `Next ${peso(row.next_price)} · ${row.next_reason}` : reason));
     } else {
-      priceCell = h("span", { class: row.status === "Sold out" ? "chip-sold-out" : "nb-badge nb-tone-mint" }, row.status);
+      priceCell = h("span", { class: row.status === "Sold out" ? "chip-sold-out" : "nb-badge nb-tone-blue" }, row.status);
     }
     const nb = row.next_batch;
     const next = nb ? h("div", { class: "item-name" },
@@ -175,7 +175,7 @@ function renderTable() {
         row.batch_count > 1 ? h("span", { class: "sub" }, `Batch ${row.batch_num} of ${row.batch_count}`) : null)),
       h("td", null, arrival),
       h("td", { class: "r num" }, peso(row.arrival_price)),
-      h("td", { class: "r" }, h("span", { class: "frac" }, int(row.sold), h("span", { class: "of" }, ` / ${int(row.initial_inventory)}`))),
+      h("td", { class: "r", title: `${int(row.sold)} of ${plural(row.initial_inventory, "piece")} sold` }, int(row.sold)),
       h("td", null, h("span", { class: "stock" }, stockMeter(row.stock_left, row.initial_inventory), int(row.stock_left))),
       h("td", { class: "r" }, priceCell),
       h("td", { class: "next-batch" }, next),
@@ -247,9 +247,9 @@ async function correctSales(row) {
   await openDialog({
     title: `Correct sales · ${r.name}`, wide: true,
     build(close) {
-      const tabs = h("div", { class: "batch-tabs segmented", role: "group", "aria-label": "Batch" });
+      const tabs = h("div", { class: "batch-tabs nb-segmented", role: "group", "aria-label": "Batch" });
       const tableWrap = h("div", { class: "corrections-scroll" });
-      const total = h("span", { class: "nb-badge nb-tone-neutral" });
+      const total = h("span", { class: "nb-badge nb-tone-grey" });
       const saveBtn = h("button", { type: "button", class: "nb-btn" }, icon("save", 18), "Save corrections");
       const info = h("p", { class: "small muted" });
 
@@ -258,7 +258,7 @@ async function correctSales(row) {
         const sum = vals.reduce((a, v) => a + (v === "" ? 0 : Number(v)), 0);
         total.textContent = `Total ${int(sum)} of ${int(batch.initial_inventory)} pieces`;
         const over = sum > batch.initial_inventory;
-        total.className = `nb-badge ${over ? "nb-tone-red" : sum === batch.initial_inventory ? "nb-tone-green" : "nb-tone-neutral"}`;
+        total.className = `nb-badge ${over ? "nb-tone-red" : sum === batch.initial_inventory ? "nb-tone-blue" : "nb-tone-grey"}`;
         saveBtn.disabled = over || !batch.days.length;
       }
       function paint() {
@@ -292,7 +292,7 @@ async function correctSales(row) {
           return h("tr", null,
             h("th", { scope: "row" }, fmtDay(d.date, true)),
             h("td", { class: "r num" }, peso(d.price)),
-            h("td", null, d.has_entry ? h("span", { class: "muted small" }, "Saved") : h("span", { class: "nb-badge nb-tone-yellow" }, "No entry")),
+            h("td", null, d.has_entry ? h("span", { class: "muted small" }, "Saved") : h("span", { class: "nb-badge nb-tone-grey" }, "No entry")),
             h("td", { class: "r" }, input));
         }));
         tableWrap.replaceChildren(batch.days.length

@@ -35,11 +35,17 @@ const PATHS = {
   info: ["M22 12a10 10 0 1 1-20 0 10 10 0 0 1 20 0z", "M12 16v-4", "M12 8h.01"],
   store: ["M2 7h20", "m2 7 4.41-4.41A2 2 0 0 1 7.83 2h8.34a2 2 0 0 1 1.42.59L22 7", "M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8", "M15 22v-4a2 2 0 0 0-2-2h-2a2 2 0 0 0-2 2v4", "M2 7v3a2 2 0 0 0 4 0V7", "M6 7v3a2 2 0 0 0 4 0V7", "M10 7v3a2 2 0 0 0 4 0V7", "M14 7v3a2 2 0 0 0 4 0V7", "M18 7v3a2 2 0 0 0 4 0V7"],
   moon: ["M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"],
+  dollar: ["M5 3h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z", "M15 8.5h-4.5a1.75 1.75 0 0 0 0 3.5h3a1.75 1.75 0 0 1 0 3.5H9", "M12 6.5v11"],
+  alertCircle: ["M22 12a10 10 0 1 1-20 0 10 10 0 0 1 20 0z", "M12 8v4", "M12 16h.01"],
+  file: ["M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z", "M14 2v4a2 2 0 0 0 2 2h4", "M10 9H8", "M16 13H8", "M16 17H8"],
+  exportDown: ["M12 17V3", "m6 11 6 6 6-6", "M19 21H5"],
+  importUp: ["m18 9-6-6-6 6", "M12 3v14", "M5 21h14"],
+  arrowRight: ["M5 12h14", "m12 5 7 7-7 7"],
 };
 
 export function icon(name, size = 20, extraClass = "") {
   const paths = PATHS[name] || PATHS.info;
-  const strokeWidth = name === "more" ? 3.5 : 2.25;
+  const strokeWidth = name === "more" ? 3 : 1.75;
   return s("svg", {
     class: ["icon", extraClass], width: size, height: size, viewBox: "0 0 24 24", fill: "none",
     stroke: "currentColor", "stroke-width": strokeWidth, "stroke-linecap": "round", "stroke-linejoin": "round",

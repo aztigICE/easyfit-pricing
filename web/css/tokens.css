@@ -1,24 +1,11 @@
-/* Neobrutal design tokens (from design-system/tokens.json) as custom properties.
-   Single light theme: warm paper, black outlines, hard shadows, flat accents. */
+/* EasyFit design system v3, "Clean and quiet" (from design-system/tokens.json) as custom properties.
+   White space carries the layout. Blue means action, focus and today. Red means one thing:
+   the price went down. Everything else stays neutral grey. Light only. */
 
 @font-face {
-  font-family: "Space Grotesk";
-  src: url("../fonts/SpaceGrotesk-Variable.ttf") format("truetype");
-  font-weight: 300 700;
-  font-style: normal;
-  font-display: swap;
-}
-@font-face {
-  font-family: "Space Mono";
-  src: url("../fonts/SpaceMono-Regular.ttf") format("truetype");
-  font-weight: 400;
-  font-style: normal;
-  font-display: swap;
-}
-@font-face {
-  font-family: "Space Mono";
-  src: url("../fonts/SpaceMono-Bold.ttf") format("truetype");
-  font-weight: 700;
+  font-family: "Inter";
+  src: url("../fonts/Inter-Variable.ttf") format("truetype");
+  font-weight: 100 900;
   font-style: normal;
   font-display: swap;
 }
@@ -26,99 +13,87 @@
 :root {
   color-scheme: only light;
 
-  /* paper + ink */
-  --bg: #fff8e7;
-  --surface: #ffffff;
-  --surface-alt: #f4ecd8;        /* table heads, footers, chart heads */
-  --surface-hatch: #e7dcc1;      /* stripes for "not on sale yet" */
-  --ink: #111111;
-  --ink-muted: #57524a;          /* 4.5:1+ on bg, surface, surface-alt and the soft tints */
-  --border: #111111;
-  --on-accent: #111111;
-  --on-ink: #fff8e7;             /* text on solid ink fills */
+  /* palette */
+  --white: #ffffff;
+  --mist: #f8fafc;          /* sidebar, table heads, "not on sale" cells */
+  --grey-100: #f2f4f7;      /* segmented track, neutral pills, empty bars */
+  --line: #e4e7ec;          /* borders and dividers */
+  --line-strong: #d0d5dd;   /* input borders, the line before each Monday */
+  --grey-500: #667085;      /* secondary text */
+  --grey-700: #344054;      /* labels and secondary buttons */
+  --ink: #101828;           /* text */
+  --blue-50: #eef4ff;       /* selected, today */
+  --blue-100: #d1e0ff;
+  --blue-300: #84adff;      /* forecast line */
+  --blue-700: #1d4ed8;      /* actions, focus, today */
+  --blue-800: #1e40af;      /* primary hover */
+  --red-50: #fef3f2;        /* drop cells */
+  --red-200: #fecdca;
+  --red-600: #d92d20;       /* markdown dots */
+  --red-700: #b42318;       /* red text: readable at 14px on white and on red-50 */
 
-  /* flat accents */
-  --yellow: #ffd23f;
-  --pink: #ff9ec7;
-  --mint: #7ee3d0;
-  --blue: #5b8cff;
-  --green: #3ddc84;
-  --red: #ff5c4d;
-  --lavender: #b9a7ff;
+  /* roles */
+  --bg: var(--white);
+  --surface: var(--white);
+  --sidebar: var(--mist);
+  --text: var(--ink);
+  --text-muted: var(--grey-500);
+  --border: var(--line);
+  --border-strong: var(--line-strong);
+  --primary: var(--blue-700);
+  --primary-hover: var(--blue-800);
+  --primary-soft: var(--blue-50);
+  --on-primary: var(--white);
+  --today: var(--blue-700);
+  --today-soft: var(--blue-50);
+  --arrival: var(--blue-700);
+  --markdown: var(--red-600);
+  --markdown-text: var(--red-700);
+  --markdown-soft: var(--red-50);
+  --not-on-sale: var(--mist);
+  --focus-ring: 0 0 0 3px color-mix(in srgb, var(--blue-700) 24%, transparent);
 
-  /* soft tints of the accents, for whole cells and bands */
-  --yellow-soft: #fff0b8;
-  --pink-soft: #ffe0ee;
-  --mint-soft: #ddf6f0;
+  /* depth: one soft shadow; overlays (menus, dialogs, toasts) get a slightly wider one */
+  --shadow: 0 1px 2px rgba(16, 24, 40, 0.05);
+  --shadow-overlay: 0 12px 24px -6px rgba(16, 24, 40, 0.12), 0 1px 2px rgba(16, 24, 40, 0.05);
 
-  /* hard offset shadows */
-  --shadow-sm: 2px 2px 0 0 var(--ink);
-  --shadow-md: 4px 4px 0 0 var(--ink);
-  --shadow-card: 6px 6px 0 0 var(--ink);
-  --shadow-lg: 8px 8px 0 0 var(--ink);
-  --shadow-yellow: 5px 5px 0 0 var(--yellow);
-
-  /* spacing */
+  /* spacing: 4px grid */
   --space-1: 4px;
   --space-2: 8px;
   --space-3: 12px;
   --space-4: 16px;
-  --space-5: 20px;
   --space-6: 24px;
   --space-8: 32px;
   --space-10: 40px;
-  --space-12: 48px;
 
-  /* radius */
-  --radius-none: 0px;
+  /* radius: 8 for controls, 12 for cards */
   --radius-xs: 4px;
   --radius-sm: 8px;
   --radius-md: 12px;
   --radius-pill: 999px;
 
-  /* stroke */
-  --stroke-hair: 1.5px;
-  --stroke-thin: 2px;
-  --stroke-bold: 3px;
+  /* type: Inter with tabular figures, bundled in web/fonts. No remote fonts. */
+  --font-sans: "Inter", "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif;
+  --fs-title: 28px;    --lh-title: 36px;    /* 600 */
+  --fs-stat: 24px;     --lh-stat: 32px;     /* 600 */
+  --fs-section: 16px;  --lh-section: 24px;  /* 600 */
+  --fs-body: 14px;     --lh-body: 20px;     /* 400 */
+  --fs-label: 12px;    --lh-label: 16px;    /* 400–500 */
+  --tracking-title: -0.02em;
+  --tracking-caps: 0.06em;
 
-  /* type: bundled faces in web/fonts, Windows faces as a fallback. No remote fonts. */
-  --font-sans: "Space Grotesk", "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif;
-  --font-mono: "Space Mono", Consolas, ui-monospace, monospace;
-
-  --fs-display: 52px;  --lh-display: 56px;
-  --fs-h1: 52px;       --lh-h1: 56px;
-  --fs-h2: 28px;       --lh-h2: 32px;
-  --fs-h3: 21px;       --lh-h3: 28px;
-  --fs-body: 16px;     --lh-body: 24px;
-  --fs-small: 14px;    --lh-small: 20px;
-  --fs-label: 12px;    --lh-label: 16px;
-  --fs-micro: 11px;    --lh-micro: 14px;
-  --tracking-tight: -0.035em;
-  --tracking-label: 0.12em;
-
-  /* app roles built only from tokens */
-  --markdown: var(--pink);          /* reserved: price markdowns only */
-  --arrival: var(--mint);           /* new arrivals and new batches */
-  --today: var(--yellow);
-  --today-soft: var(--yellow-soft);
-  --focus: var(--blue);
-  --accent-primary: var(--yellow);
-  --sidebar-w: 272px;
-  --page-pad: 32px;
+  --sidebar-w: 240px;
+  --page-pad: 40px;
 
   /* motion */
-  --dur-press: 100ms;
-  --dur-fast: 140ms;
-  --dur: 220ms;
-  --dur-slow: 360ms;
+  --dur-fast: 120ms;
+  --dur: 200ms;
   --ease: cubic-bezier(0.2, 0, 0, 1);
 }
 
 @media (prefers-reduced-motion: reduce) {
   :root {
-    --dur-press: 0ms;
     --dur-fast: 0ms;
     --dur: 0ms;
-    --dur-slow: 0ms;
   }
 }

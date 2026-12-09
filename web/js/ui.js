@@ -5,16 +5,16 @@ import { peso } from "./format.js";
 
 // ------------------------------------------------------------------ toasts
 
-const TONES = { success: "green", error: "red", info: "blue", warning: "yellow" };
+const TOAST_ICONS = { success: "check", info: "info", warning: "alertCircle", error: "alertCircle" };
 
 export function toast(message, { tone = "success", action = null, timeout = 5200 } = {}) {
   const host = document.getElementById("toasts");
-  const el = h("div", { class: ["toast", `nb-tone-${TONES[tone] || "neutral"}`], role: tone === "error" ? "alert" : "status" },
-    icon(tone === "error" ? "alert" : tone === "info" ? "info" : "check", 20),
+  const el = h("div", { class: ["toast", `is-${TOAST_ICONS[tone] ? tone : "info"}`], role: tone === "error" ? "alert" : "status" },
+    icon(TOAST_ICONS[tone] || "info", 18),
     h("span", null, message));
   if (action) {
     el.append(h("button", {
-      type: "button", class: "nb-btn nb-btn-secondary nb-btn-sm",
+      type: "button", class: "nb-btn nb-btn-link",
       onclick: () => { action.run(); dismiss(); },
     }, action.icon ? icon(action.icon, 16) : null, action.label));
   }
@@ -197,7 +197,7 @@ export function withTip(el, lines) {
 
 // ------------------------------------------------------------------ price display
 
-/** "₱350" or, when it dropped, struck old price + pink new price. */
+/** "₱350" or, when it dropped, struck old price + red new price. */
 export function priceChip(price, oldPrice = null) {
   if (price === null || price === undefined) return h("span", { class: "muted" }, "—");
   if (oldPrice !== null && oldPrice !== undefined && oldPrice > price) {
@@ -210,33 +210,35 @@ export function priceChip(price, oldPrice = null) {
 
 // ------------------------------------------------------------------ page furniture
 
-let eyebrowText = "";
-
-/** Set by the app shell before a page mounts: "Daily 01 · Entry". */
-export function setEyebrow(text) {
-  eyebrowText = text || "";
-}
-
-/** Eyebrow tag, big title, muted subtitle and right-hand controls. */
+/** Page title, muted subtitle and right-hand controls. */
 export function pageHead(title, subtitle, ...actions) {
   const controls = actions.flat(Infinity).filter(Boolean);
   return h("div", { class: "page-head" },
     h("div", { class: "page-head-titles" },
-      eyebrowText ? h("span", { class: "nb-eyebrow" }, eyebrowText) : null,
       h("h1", null, title),
       subtitle ? h("p", { class: "subtitle" }, subtitle) : null),
     controls.length ? h("div", { class: "page-head-actions" }, controls) : null);
 }
 
-/** Stat card: mono label, big value, small line under it. */
+/** One stat in a stat row: label, big value, small line under it. tone: "red" (markdowns) or "blue" (today). */
 export function statCard(label, value, sub, tone = "") {
-  return h("div", { class: ["nb-stat", tone && `nb-tone-${tone}`] },
-    h("span", { class: "nb-label" }, label),
+  return h("div", { class: ["nb-stat", tone && `is-${tone}`] },
+    h("span", { class: "nb-stat-label" }, label),
     h("span", { class: "nb-stat-value" }, value),
     sub ? h("span", { class: "nb-stat-sub" }, sub) : null);
 }
 
-/** Black stock bar: share of the batch still in stock. */
+/** Stat cards joined into one row with dividers. */
+export function statRow(...cards) {
+  return h("div", { class: "nb-stats" }, cards);
+}
+
+/** [‹][date][›] joined into one control. */
+export function dateGroup(prevButton, input, nextButton) {
+  return h("div", { class: "date-group" }, prevButton, input, nextButton);
+}
+
+/** Blue stock bar: share of the batch still in stock. */
 export function stockMeter(left, total, small = false) {
   const share = total > 0 ? Math.max(0, Math.min(1, left / total)) : 0;
   const fill = h("span", { style: { width: `${Math.round(share * 100)}%` } });
@@ -247,21 +249,21 @@ export function kbd(text, decorative = false) {
   return h("kbd", { class: "nb-kbd", "aria-hidden": decorative ? "true" : null }, text);
 }
 
-/** Status badge for a row: marked down (pink), new arrival (mint), or a quiet word. */
+/** Status pill for a row: marked down (red), new arrival (blue), or a quiet word. */
 export function statusBadge(status) {
-  if (status === "Marked down") return h("span", { class: "nb-badge nb-tone-pink" }, "↓ Marked down");
-  if (status === "New arrival") return h("span", { class: "nb-badge nb-tone-mint" }, "✦ New arrival");
-  if (status) return h("span", { class: "nb-badge nb-tone-mint" }, status);
+  if (status === "Marked down") return h("span", { class: "nb-badge nb-badge-dot nb-tone-red" }, "Marked down");
+  if (status === "New arrival") return h("span", { class: "nb-badge nb-badge-dot nb-tone-blue" }, "New arrival");
+  if (status) return h("span", { class: "nb-badge nb-tone-blue" }, status);
   return h("span", { class: "steady" }, "Steady");
 }
 
 export function emptyState({ title, text, actionLabel, onAction, iconName = "package" }) {
   return h("div", { class: "empty nb-card" },
     h("div", { class: "nb-card-body stack" },
-      icon(iconName, 48),
+      h("span", { class: "empty-icon" }, icon(iconName, 24)),
       h("div", { class: "empty-title" }, title),
       h("p", null, text),
-      actionLabel ? h("button", { type: "button", class: "nb-btn nb-btn-lg", onclick: onAction }, actionLabel, icon("right", 20)) : null));
+      actionLabel ? h("button", { type: "button", class: "nb-btn", onclick: onAction }, actionLabel, icon("arrowRight", 18)) : null));
 }
 
 export function field(label, control, hint) {

@@ -3,7 +3,7 @@ import { h, s, clear } from "../dom.js";
 import { icon } from "../icons.js";
 import { call } from "../api.js";
 import { fmtDay, fmtShort, peso, pesoCents, int, pct, plural } from "../format.js";
-import { showError, showTip, hideTip, pageHead, statCard, field } from "../ui.js";
+import { showError, showTip, hideTip, pageHead, statCard, statRow } from "../ui.js";
 
 const FLOOR = 10;
 
@@ -44,12 +44,12 @@ function render() {
   if (!data.item) { root.append(ctx.noItems()); return; }
   const it = data.item;
   const st = it.stats;
-  const picker = h("select", { class: "nb-input", "aria-label": "Item" },
+  const picker = h("select", { class: "nb-input item-select", "aria-label": "Item" },
     data.items.map((o) => h("option", { value: String(o.item_id), selected: o.item_id === it.item_id }, o.name)));
   picker.addEventListener("change", () => { itemId = Number(picker.value); load(); });
 
-  const batch = it.batch_count > 1 ? ` · batch ${it.batch_num} of ${it.batch_count}` : "";
-  const since = it.start_date > ctx.today ? `on sale from ${fmtDay(it.start_date)}` : `on sale since ${fmtDay(it.start_date)}`;
+  const batch = it.batch_count > 1 ? `Batch ${it.batch_num} of ${it.batch_count} · ` : "";
+  const since = it.start_date > ctx.today ? `${batch ? "on" : "On"} sale from ${fmtDay(it.start_date)}` : `${batch ? "on" : "On"} sale since ${fmtDay(it.start_date)}`;
   let todaySub = it.next_reason;
   if (it.next_price !== null && st.price_today !== null) {
     todaySub = it.next_price === st.price_today
@@ -57,23 +57,23 @@ function render() {
       : `${peso(it.next_price)} tomorrow · ${it.next_reason}`;
   }
   const priceToday = st.price_today !== null
-    ? h("span", null, it.old_price ? h("s", { class: "old-price" }, peso(it.old_price)) : null, peso(st.price_today))
+    ? [it.old_price ? h("s", { class: "old-price" }, peso(it.old_price)) : null, h("span", null, peso(st.price_today))]
     : it.status;
 
   root.append(
-    pageHead("Performance", `${it.name}${batch} · ${since} · ${plural(st.selling_days, "selling day")}`, field("Item", picker)),
-    h("div", { class: "stats" },
+    pageHead("Performance", `${batch}${since} · ${plural(st.selling_days, "selling day")}`, picker),
+    statRow(
       statCard("Sold", int(st.sold), `${pct(st.sold / st.inventory)} of ${int(st.inventory)} pieces · ${int(st.inventory - st.sold)} left`),
       statCard("Average per day", st.selling_days ? st.average_per_day.toFixed(1) : "—",
         st.selling_days ? `pieces over ${plural(st.selling_days, "selling day")}` : "no selling days yet"),
-      statCard("Markdowns", int(st.markdowns), st.markdowns ? `${peso(it.arrival_price)} → ${peso(lastPrice(it))}` : "still at the arrival price"),
-      statCard("Price today", priceToday, todaySub, it.old_price ? "pink" : "yellow")),
+      statCard("Markdowns", int(st.markdowns), st.markdowns ? `${peso(it.arrival_price)} → ${peso(lastPrice(it))}` : "still at the arrival price", st.markdowns ? "red" : ""),
+      statCard("Price today", priceToday, todaySub, "blue")),
     h("div", { class: "charts" },
       h("section", { class: "nb-card chart-card" },
-        h("div", { class: "nb-card-head" }, icon("chart", 22), "Price over time", h("span", { class: "head-note" }, floorNote(it))),
+        h("div", { class: "nb-card-head" }, h("h2", null, "Price over time"), h("span", { class: "head-note" }, floorNote(it))),
         h("div", { class: "nb-card-body" }, priceChart(it), legend())),
       h("section", { class: "nb-card chart-card" },
-        h("div", { class: "nb-card-head" }, icon("bars", 22), "Pieces sold per day",
+        h("div", { class: "nb-card-head" }, h("h2", null, "Pieces sold per day"),
           it.days.length ? h("span", { class: "head-note" }, `${fmtShort(it.days[0].date)} – ${fmtShort(it.days[it.days.length - 1].date)}`) : null),
         h("div", { class: "nb-card-body" }, barChart(it)))));
 }
@@ -168,19 +168,17 @@ function priceChart(it) {
     svg.append(s("path", { class: "price-line", d }));
   }
 
-  // today marker with a tag
+  // today marker with a label
   if (todayIdx >= 0) {
     const tx = x(todayIdx);
-    svg.append(s("line", { class: "today-line", x1: tx, x2: tx, y1: PT - 6, y2: H - PB }),
-      s("g", { class: "today-tag" },
-        s("rect", { x: tx - 34, y: PT - 32, width: 68, height: 24, rx: 3 }),
-        s("text", { x: tx, y: PT - 15.5, "text-anchor": "middle", text: "TODAY" })));
+    svg.append(s("line", { class: "today-line", x1: tx, x2: tx, y1: PT - 8, y2: H - PB }),
+      s("text", { class: "today-label", x: tx, y: PT - 16, "text-anchor": "middle", text: "Today" }));
   }
-  // markdowns: made (pink) and planned (open)
+  // markdowns: made (red) and planned (open)
   all.forEach((d, i) => {
     if (!d.dropped_today) return;
     const planned = i >= k;
-    svg.append(s("circle", { class: planned ? "plan-dot" : "md-dot", cx: x(i), cy: y(d.price), r: planned ? 6 : 7.5 }));
+    svg.append(s("circle", { class: planned ? "plan-dot" : "md-dot", cx: x(i), cy: y(d.price), r: planned ? 5 : 6 }));
   });
   // hover columns
   all.forEach((d, i) => {
@@ -203,8 +201,8 @@ function legend() {
   return h("div", { class: "chart-legend" },
     h("span", null, sample(s("path", { class: "price-line", d: "M 1 8 H 29" })), "Actual price"),
     h("span", null, sample(s("path", { class: "proj-line", d: "M 1 8 H 29" })), "Forecast if nothing more sells"),
-    h("span", null, sample(s("circle", { class: "md-dot", cx: 15, cy: 8, r: 6 })), "Markdown made"),
-    h("span", null, sample(s("circle", { class: "plan-dot", cx: 15, cy: 8, r: 5.5 })), "Planned markdown"));
+    h("span", null, sample(s("circle", { class: "md-dot", cx: 15, cy: 8, r: 5 })), "Markdown made"),
+    h("span", null, sample(s("circle", { class: "plan-dot", cx: 15, cy: 8, r: 4.5 })), "Planned markdown"));
 }
 
 function barChart(it) {
@@ -232,10 +230,10 @@ function barChart(it) {
       svg.append(s("text", { class: "tick", x: x(i) + step / 2, y: H - PB + 22, "text-anchor": "middle", text: label }));
     }
   });
-  const bw = Math.max(4, Math.min(step * 0.62, 44));
+  const bw = Math.max(4, Math.min(step * 0.34, 36));
   days.forEach((d, i) => {
-    const top = d.pieces_sold ? y(d.pieces_sold) : H - PB - 5;
-    const bar = s("rect", { class: ["bar", !d.pieces_sold && "zero"], x: x(i) + (step - bw) / 2, y: top, width: bw, height: H - PB - top });
+    const top = d.pieces_sold ? y(d.pieces_sold) : H - PB - 4;
+    const bar = s("rect", { class: ["bar", !d.pieces_sold && "zero"], x: x(i) + (step - bw) / 2, y: top, width: bw, height: H - PB - top, rx: 2 });
     const val = s("text", { class: "bar-val", x: x(i) + step / 2, y: top - 7, "text-anchor": "middle", text: int(d.pieces_sold) });
     const hit = s("rect", { class: "hit", x: x(i), y: PT, width: step, height: H - PT - PB });
     const lines = () => [fmtDay(d.date, true), `${plural(d.pieces_sold, "piece")} sold at ${peso(d.price)}`,
@@ -246,6 +244,6 @@ function barChart(it) {
   });
   const nothingYet = days.every((d) => !d.pieces_sold);
   return [svg, nothingYet ? h("div", { class: "nb-callout" },
-    h("span", null, h("strong", null, "No pieces recorded yet. "), "Enter sales each day and this chart fills in."),
-    h("button", { type: "button", class: "nb-btn nb-btn-secondary", onclick: () => ctx.go("daily") }, "Go to Daily sales", icon("right", 18))) : null];
+    h("span", null, "No pieces recorded yet. Enter sales each day and this chart fills in."),
+    h("button", { type: "button", class: "nb-btn nb-btn-link", onclick: () => ctx.go("daily") }, "Go to Daily sales", icon("arrowRight", 16))) : null];
 }

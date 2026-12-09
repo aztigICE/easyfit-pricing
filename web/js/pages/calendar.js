@@ -3,7 +3,7 @@ import { h, clear } from "../dom.js";
 import { call } from "../api.js";
 import { fmtDay, fmtShort, weekday, peso, int, plural, parseISO, monthYear } from "../format.js";
 import { loadSort, sortControl, sortHeader, sortRows } from "../sort.js";
-import { showError, priceChip, showTip, hideTip, pageHead, statCard, stockMeter } from "../ui.js";
+import { showError, priceChip, showTip, hideTip, pageHead, statCard, statRow } from "../ui.js";
 
 const FLOOR = 10;
 
@@ -41,7 +41,7 @@ async function load() {
 
 function render() {
   clear(root);
-  const seg = h("div", { class: "segmented", role: "group", "aria-label": "Calendar view" },
+  const seg = h("div", { class: "nb-segmented", role: "group", "aria-label": "Calendar view" },
     ["forecast", "history"].map((m) => h("button", {
       type: "button", "aria-pressed": mode === m ? "true" : "false",
       onclick: () => { if (mode !== m) { mode = m; load(); } },
@@ -51,7 +51,7 @@ function render() {
   const sub = mode === "forecast"
     ? `${fmtDay(first)} – ${fmtDay(last, true)} · ${plural(data.days.length, "selling day")} until the last item reaches ₱10 if nothing more sells`
     : `${fmtDay(first)} – ${fmtDay(last, true)} · the last ${plural(data.days.length, "selling day")}, with pieces sold under each price`;
-  root.append(pageHead("Pricing calendar", sub), h("div", { class: "toolbar" }, seg, sorter.el));
+  root.append(pageHead("Pricing calendar", sub, seg, sorter.el));
   if (!data.rows.length) {
     root.append(ctx.noItems());
     return;
@@ -94,28 +94,25 @@ function forecastStats() {
     if (i > floorIdx) floorIdx = i;
   }
   const today = days[0] === ctx.priceDate;
-  return h("div", { class: "stats" },
+  return statRow(
     statCard("Items on the floor", int(onFloor.length), floorSub),
     statCard("Units left", int(units), unitsSub),
-    statCard("Next price drop", dropIdx >= 0 ? fmtDay(days[dropIdx]) : "—", dropSub, "pink"),
-    statCard("Floor price ₱10 reached", floorIdx >= 0 ? fmtDay(days[floorIdx]) : "—",
-      floorIdx >= 0 ? `${plural(floorIdx, "selling day")} from ${today ? "today" : fmtDay(days[0])}` : "Not within two years", "ink"));
+    statCard("Next price drop", dropIdx >= 0 ? fmtDay(days[dropIdx]) : "—", dropSub, dropIdx >= 0 ? "red" : ""),
+    statCard("Reaches ₱10 floor", floorIdx >= 0 ? fmtDay(days[floorIdx]) : "—",
+      floorIdx >= 0 ? `${plural(floorIdx, "selling day")} from ${today ? "today" : fmtDay(days[0])}` : "Not within two years", "blue"));
 }
 
 function legend() {
   const items = mode === "forecast"
     ? [[h("span", { class: "swatch md" }), "Price drops that day"],
-      [h("span", { class: "nb-badge nb-badge-sm new-badge" }, "New"), "Batch arrives"],
-      [h("span", { class: "swatch hatch" }), "Not on sale yet"],
-      [h("span", { class: "swatch today" }), "Today"],
-      [h("span", { class: "swatch week" }), "New week"]]
+      [h("span", { class: "dot" }), "Batch arrives"],
+      [h("span", { class: "swatch before" }), "Not on sale yet"]]
     : [[h("span", { class: "swatch md" }), "Marked down that day"],
-      [h("span", { class: "nb-badge nb-badge-sm new-badge" }, "New"), "Batch arrived"],
-      [h("span", { class: "swatch hatch" }), "Not on sale"],
-      [h("span", { class: "no-entry-sample" }, "no entry"), "Sales not entered"]];
+      [h("span", { class: "dot" }), "Batch arrived"],
+      [h("span", { class: "swatch before" }), "Not on sale"]];
   return h("div", { class: "legend-row" },
     h("div", { class: "legend" }, items.map(([sw, text]) => h("span", null, sw, text))),
-    h("span", { class: "legend-note" }, "Hover a day for details · Shift + scroll to move across"));
+    h("span", { class: "legend-note" }, "Hover a day for details"));
 }
 
 // ------------------------------------------------------------------ cells
@@ -133,7 +130,7 @@ function dayClasses(day, i, todayISO) {
 }
 
 function newBadge(text = "New") {
-  return h("span", { class: "nb-badge nb-badge-sm new-badge cell-label" }, text);
+  return h("span", { class: "cell-label" }, text);
 }
 
 function forecastCell(row, cell, day, i, todayISO) {
@@ -166,7 +163,7 @@ function historyCell(row, cell, day, i, todayISO, seen) {
   const td = h("td", { class: [...base, cell.dropped && "is-drop", noEntry && "no-entry", cell.new_batch && "is-start"], tabindex: "0" },
     cell.new_batch ? newBadge() : null,
     h("span", { class: "cell-price" }, peso(cell.price)),
-    h("span", { class: "cell-sub" }, noEntry ? "no entry" : `${cell.sold} sold`));
+    h("span", { class: "cell-sub" }, noEntry ? "No entry" : `${cell.sold} sold`));
   return attachTip(td, () => [
     `${row.name} · ${fmtDay(day, true)}`,
     `Price ${peso(cell.price)}${cell.dropped ? " (marked down)" : ""}`,
@@ -177,24 +174,10 @@ function historyCell(row, cell, day, i, todayISO, seen) {
 
 // ------------------------------------------------------------------ grid
 
-function monthRuns(days) {
-  const runs = [];
-  for (const d of days) {
-    const key = d.slice(0, 7);
-    if (runs.length && runs[runs.length - 1].key === key) runs[runs.length - 1].n += 1;
-    else runs.push({ key, n: 1, first: d });
-  }
-  return runs;
-}
-
 function renderGrid() {
   if (!gridHost || !data) return;
   const rows = sortRows(data.rows, sortState.key, sortState.dir);
   const todayISO = mode === "forecast" ? data.price_date : data.today;
-  const band = h("tr", { class: "band" },
-    h("th", { scope: "col", class: "sticky-1" }, `${plural(rows.length, "item")} · ₱25 steps`),
-    h("th", { scope: "col", class: "sticky-2" }),
-    monthRuns(data.days).map((run) => h("th", { scope: "colgroup", colspan: String(run.n), class: "month" }, `${monthYear(run.first)} →`)));
   const head = h("tr", { class: "days" },
     h("th", { scope: "col", class: "sticky-1" }, sortHeader("Item", "name", sortState, sorter)),
     h("th", { scope: "col", class: "sticky-2 r" }, sortHeader("Today's price", "price", sortState, sorter)),
@@ -210,16 +193,15 @@ function renderGrid() {
       return td;
     });
     const priceNow = row.price !== null ? priceChip(row.price, row.old_price)
-      : h("span", { class: row.status === "Sold out" ? "chip-sold-out" : "nb-badge nb-tone-mint" }, row.status);
+      : h("span", { class: row.status === "Sold out" ? "chip-sold-out" : "nb-badge nb-tone-blue" }, row.status);
     return h("tr", null,
       h("th", { scope: "row", class: "sticky-1" }, h("div", { class: "item-name" }, h("span", null, row.name),
-        h("span", { class: "row-meta" }, stockMeter(row.stock_left, row.initial_inventory, true),
-          h("span", { class: "sub" }, row.batch_count > 1 ? `Batch ${row.batch_num} · ${int(row.stock_left)} left` : `${int(row.stock_left)} left`)))),
+        h("span", { class: "row-meta" }, row.batch_count > 1 ? `Batch ${row.batch_num} · ${int(row.stock_left)} left` : `${int(row.stock_left)} left`))),
       h("td", { class: "sticky-2 r" }, priceNow),
       cells);
   }));
-  const wrap = h("div", { class: "cal-wrap" }, h("table", { class: "grid cal" }, h("thead", null, band, head), body));
-  const range = h("span", { class: "mono" });
+  const wrap = h("div", { class: "cal-wrap" }, h("table", { class: "grid cal" }, h("thead", null, head), body));
+  const range = h("span", { class: "muted" });
   const foot = h("div", { class: "cal-foot" },
     h("span", null, mode === "forecast"
       ? "If nothing more sells, prices step down ₱25 at a time until each item reaches ₱10."

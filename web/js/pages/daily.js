@@ -5,7 +5,7 @@ import { call } from "../api.js";
 import { fmtDay, isSunday, nextSellingDay, prevSellingDay, peso, pesoCents, pct, int, plural } from "../format.js";
 import { decideNext, suggestedPrice } from "../pricing.js";
 import { loadSort, sortControl, sortHeader, sortRows } from "../sort.js";
-import { toast, showError, confirmDialog, priceChip, withTip, pageHead, statusBadge, kbd, field } from "../ui.js";
+import { toast, showError, confirmDialog, priceChip, withTip, pageHead, statusBadge, dateGroup } from "../ui.js";
 
 let ctx = null;
 let root = null;
@@ -73,12 +73,12 @@ function render() {
   root.append(head());
   if (data.unentered.length) root.append(banner());
   if (data.is_future && !data.closed) {
-    root.append(h("div", { class: "nb-alert nb-tone-blue banner", role: "status" }, h("span", { class: "nb-alert-icon" }, icon("info", 20)),
+    root.append(h("div", { class: "nb-alert nb-tone-blue banner", role: "status" }, h("span", { class: "nb-alert-icon" }, icon("info", 18)),
       h("span", null, `${fmtDay(selected, true)} is in the future. You can enter sales ahead of time; you'll be asked to confirm before saving.`)));
   }
   if (data.closed) {
     root.append(h("div", { class: "empty nb-card" }, h("div", { class: "nb-card-body stack" },
-      icon("moon", 48),
+      h("span", { class: "empty-icon" }, icon("moon", 24)),
       h("div", { class: "empty-title" }, "Closed on Sundays"),
       h("p", null, "Sundays are never selling days — no sales, no price changes. Saturday's prices carry straight on to Monday."),
       h("div", { class: "page-head-actions" },
@@ -106,13 +106,13 @@ function head() {
   input.addEventListener("change", () => setDate(input.value));
   const isToday = selected === ctx.today;
   const save = h("button", { type: "button", class: "nb-btn", disabled: data.closed || !data.rows.length, onclick: () => saveSales(), title: "Save sales (Ctrl+S)" },
-    icon("save", 18), "Save sales");
+    icon("check", 18), "Save sales");
   return pageHead("Daily sales", isToday ? `Today · ${fmtDay(selected, true)}` : fmtDay(selected, true),
-    h("div", { class: "date-control" },
-      h("button", { type: "button", class: "nb-btn nb-btn-secondary icon-btn", "aria-label": "Previous selling day", onclick: () => setDate(prevSellingDay(isSunday(selected) ? nextSellingDay(selected) : selected)) }, icon("left", 18)),
-      field("Date", input),
-      h("button", { type: "button", class: "nb-btn nb-btn-secondary icon-btn", "aria-label": "Next selling day", onclick: () => setDate(nextSellingDay(selected)) }, icon("right", 18)),
-      h("button", { type: "button", class: "nb-btn nb-btn-secondary", disabled: isToday, onclick: () => setDate(ctx.today) }, "Today")),
+    isToday ? null : h("button", { type: "button", class: "nb-btn nb-btn-secondary", onclick: () => setDate(ctx.today) }, "Back to today"),
+    dateGroup(
+      h("button", { type: "button", class: "nb-btn icon-btn", "aria-label": "Previous selling day", onclick: () => setDate(prevSellingDay(isSunday(selected) ? nextSellingDay(selected) : selected)) }, icon("left", 18)),
+      input,
+      h("button", { type: "button", class: "nb-btn icon-btn", "aria-label": "Next selling day", onclick: () => setDate(nextSellingDay(selected)) }, icon("right", 18))),
     sorter.el,
     save);
 }
@@ -121,12 +121,12 @@ function banner() {
   const btns = data.unentered.map((d) => h("button", { type: "button", class: "nb-btn date-chip", title: `Enter sales for ${fmtDay(d, true)}`, onclick: () => setDate(d) }, fmtDay(d)));
   const older = data.unentered_older || 0;
   const total = data.unentered.length + older;
-  return h("div", { class: "nb-alert nb-tone-yellow-soft banner", role: "status" },
-    h("span", { class: "nb-alert-icon" }, icon("alert", 20)),
+  return h("div", { class: "nb-alert nb-tone-red banner", role: "status" },
+    h("span", { class: "nb-alert-icon" }, icon("alertCircle", 18)),
     h("span", { class: "banner-title" }, `${plural(total, "day")} ${total === 1 ? "has" : "have"} no sales entered`),
     btns,
-    older ? h("span", { class: "chip-more" }, `+ ${older} older`) : null,
-    h("span", { class: "banner-note muted" }, "Days left empty count as 0 sold."));
+    older ? h("span", { class: "chip-more" }, `+${older} older`) : null,
+    h("span", { class: "banner-note" }, "Days left empty count as 0 sold."));
 }
 
 function typedValue(row) {
@@ -179,7 +179,7 @@ function renderTable() {
       autocomplete: "off", value: typedValue(row), placeholder: "0", "aria-label": `Pieces sold of ${row.name}`,
       "data-index": String(index),
     });
-    const cap = h("span", { class: "cap", title: "Most you can enter for this day" }, `/ ${int(row.max_pieces)}`);
+    const cap = h("span", { class: "cap", title: "Most you can enter for this day" }, `of ${int(row.max_pieces)}`);
     const paint = () => {
       const k = compute(row);
       cells.today.textContent = k.blank && !row.has_entry ? "—" : pct(k.pctToday);
@@ -235,9 +235,9 @@ function renderTable() {
     }
     const pending = editsFor(selected).size;
     totals.replaceChildren(...[
-      h("strong", null, `${plural(pieces, "piece")} sold · ${entered} of ${data.rows.length} items entered`),
-      pending ? h("span", { class: "nb-badge nb-tone-yellow" }, `${pending} unsaved`) : null,
-      h("span", { class: "totals-hint" }, "Blank boxes save as 0 ·", kbd("Enter"), "or", kbd("↑ ↓"), "moves between rows"),
+      h("span", null, h("strong", null, `${plural(pieces, "piece")} sold`), ` · ${entered} of ${plural(data.rows.length, "item")} entered`),
+      pending ? h("span", { class: "nb-badge nb-tone-blue" }, `${pending} unsaved`) : null,
+      h("span", { class: "totals-hint" }, "Blank boxes save as 0 · Enter or ↑ ↓ moves between rows"),
     ].filter(Boolean));
   }
   paintTotals();
@@ -254,8 +254,8 @@ function renderTable() {
       th("Price", "r", "price", "Selling price for this date."),
       th("Status", ""),
       th("Pieces sold", "col-pieces"),
-      th("Today", "r", null, "% sold today: pieces sold ÷ stock at open."),
-      th("To date", "r", null, "Pieces sold to date · share of the initial inventory."),
+      th("Sold today", "r", null, "% sold today: pieces sold ÷ stock at open."),
+      th("Sold to date", "r", null, "Pieces sold to date · share of the initial inventory."),
       th("Suggested", "r", null, "Suggested price after today: arrival price × (1 − sold to date ÷ initial inventory)."),
       th("Tomorrow", "col-next", null, "Price on the next selling day (Saturday → Monday), and why."))),
     tbody,
