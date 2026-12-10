@@ -9,13 +9,16 @@
 from __future__ import annotations
 
 import argparse
+import hashlib
 import inspect
 import json
 import logging
+import logging.handlers
 import mimetypes
 import os
 import subprocess
 import sys
+import threading
 from http import HTTPStatus
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
@@ -25,9 +28,15 @@ import storage
 from api import MAX_UPLOAD_BYTES, Api
 
 APP_NAME = "EasyFit Pricing"
+APP_VERSION = "1.0.0"
+# Held while the desktop app runs so the installer can ask to close it first
+# (packaging/installer.iss uses the same name as its AppMutex).
+RUNNING_MUTEX = "EasyFitPricing.Running"
+LOG_FILE_BYTES = 1_000_000
+LOG_FILES_KEPT = 3
 WEB_DIR = Path(__file__).resolve().parent / "web"
 WRITE_CHUNK = 16 * 1024
-WINDOW_BG = "#FFF8E7"
+WINDOW_BG = "#FFFFFF"
 CSP = (
     "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data: blob:; "
     "font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'none'; "
@@ -44,6 +53,162 @@ def public_endpoints(api: Api) -> dict:
         for name, fn in inspect.getmembers(type(api), predicate=inspect.isfunction)
         if not name.startswith("_")
     }
+
+
+# --------------------------------------------------------------------------- logging
+
+def setup_logging(log_dir: Path, debug: bool) -> Path | None:
+    """Log to the console (when there is one) and to a small rotating file beside the data."""
+    handlers: list[logging.Handler] = []
+    if sys.stderr is not None:  # a windowed build has no console
+        handlers.append(logging.StreamHandler())
+    log_file = None
+    try:
+        log_dir.mkdir(parents=True, exist_ok=True)
+        log_file = log_dir / "easyfit.log"
+        handlers.append(logging.handlers.RotatingFileHandler(
+            log_file, maxBytes=LOG_FILE_BYTES, backupCount=LOG_FILES_KEPT, encoding="utf-8"))
+    except OSError:
+        log_file = None
+    if not handlers:
+        handlers.append(logging.NullHandler())
+    logging.basicConfig(level=logging.DEBUG if debug else logging.INFO,
+                        format="%(asctime)s %(levelname)s %(name)s: %(message)s",
+                        handlers=handlers, force=True)
+
+    def log_unhandled(exc_type, exc, tb):
+        log.critical("unhandled error", exc_info=(exc_type, exc, tb))
+
+    sys.excepthook = log_unhandled
+    threading.excepthook = lambda a: log_unhandled(a.exc_type, a.exc_value, a.exc_traceback)
+    return log_file
+
+
+def show_message(text: str, error: bool = False) -> None:
+    """A plain message box (the windowed build has no console to print to)."""
+    if sys.platform == "win32":
+        import ctypes
+
+        flags = 0x10 if error else 0x40  # MB_ICONERROR / MB_ICONINFORMATION
+        ctypes.windll.user32.MessageBoxW(None, text, APP_NAME, flags)
+    else:
+        print(text, file=sys.stderr)
+
+
+# --------------------------------------------------------------------------- single instance
+
+ERROR_ALREADY_EXISTS = 183
+
+
+def _create_mutex(name: str):
+    """Create or open a named Windows mutex. Returns ``(handle, already_existed)``."""
+    import ctypes
+    from ctypes import wintypes
+
+    kernel32 = ctypes.WinDLL("kernel32", use_last_error=True)
+    kernel32.CreateMutexW.restype = wintypes.HANDLE
+    kernel32.CreateMutexW.argtypes = [wintypes.LPVOID, wintypes.BOOL, wintypes.LPCWSTR]
+    handle = kernel32.CreateMutexW(None, False, name)
+    return handle, ctypes.get_last_error() == ERROR_ALREADY_EXISTS
+
+
+def _close_handle(handle) -> None:
+    import ctypes
+
+    ctypes.windll.kernel32.CloseHandle(handle)
+
+
+class SingleInstance:
+    """One running copy per database file, so two windows never edit the same data."""
+
+    def __init__(self, db_path: Path):
+        self.db_path = Path(db_path).resolve()
+        key = hashlib.sha1(os.path.normcase(str(self.db_path)).encode("utf-8")).hexdigest()[:16]
+        self.name = f"EasyFitPricing.{key}"
+        self._handle = None
+        self._lock_file = None
+
+    def acquire(self) -> bool:
+        """True if this process now owns the database; False if another copy has it open."""
+        if sys.platform == "win32":
+            handle, existed = _create_mutex(self.name)
+            if not handle:
+                return True  # can't tell: better to open than to refuse
+            if existed:
+                _close_handle(handle)
+                return False
+            self._handle = handle
+            return True
+        import fcntl
+
+        self.db_path.parent.mkdir(parents=True, exist_ok=True)
+        f = open(self.db_path.with_name(self.db_path.name + ".lock"), "w")
+        try:
+            fcntl.flock(f, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        except OSError:
+            f.close()
+            return False
+        self._lock_file = f
+        return True
+
+    def release(self) -> None:
+        if self._handle:
+            _close_handle(self._handle)
+            self._handle = None
+        if self._lock_file:
+            self._lock_file.close()
+            self._lock_file = None
+
+
+def focus_existing_window() -> bool:
+    """Bring this app's already-open window to the front. True if one was found."""
+    if sys.platform != "win32":
+        return False
+    import ctypes
+    from ctypes import wintypes
+
+    user32 = ctypes.windll.user32
+    kernel32 = ctypes.windll.kernel32
+    kernel32.OpenProcess.restype = wintypes.HANDLE
+    me = os.path.normcase(os.path.abspath(sys.executable))
+    found = []
+
+    def exe_of(pid: int) -> str:
+        handle = kernel32.OpenProcess(0x1000, False, pid)  # PROCESS_QUERY_LIMITED_INFORMATION
+        if not handle:
+            return ""
+        try:
+            buf = ctypes.create_unicode_buffer(32768)
+            size = wintypes.DWORD(len(buf))
+            ok = kernel32.QueryFullProcessImageNameW(handle, 0, buf, ctypes.byref(size))
+            return os.path.normcase(buf.value) if ok else ""
+        finally:
+            kernel32.CloseHandle(handle)
+
+    @ctypes.WINFUNCTYPE(wintypes.BOOL, wintypes.HWND, wintypes.LPARAM)
+    def check(hwnd, _):
+        if not user32.IsWindowVisible(hwnd):
+            return True
+        title = ctypes.create_unicode_buffer(256)
+        user32.GetWindowTextW(hwnd, title, len(title))
+        if title.value != APP_NAME:
+            return True
+        pid = wintypes.DWORD()
+        user32.GetWindowThreadProcessId(hwnd, ctypes.byref(pid))
+        # A folder named "EasyFit Pricing" open in Explorer has the same title; match our program.
+        if pid.value != os.getpid() and exe_of(pid.value) == me:
+            found.append(hwnd)
+            return False
+        return True
+
+    user32.EnumWindows(check, 0)
+    if not found:
+        return False
+    hwnd = found[0]
+    if user32.IsIconic(hwnd):
+        user32.ShowWindow(hwnd, 9)  # SW_RESTORE
+    user32.SetForegroundWindow(hwnd)
+    return True
 
 
 # --------------------------------------------------------------------------- serve mode
@@ -213,27 +378,57 @@ def run_desktop(api: Api, dialogs: WindowDialogs, debug: bool) -> None:
 
 def main(argv=None) -> int:
     parser = argparse.ArgumentParser(prog="EasyFit Pricing", description="Daily markdown prices for EasyFit.")
+    parser.add_argument("--version", action="version", version=f"%(prog)s {APP_VERSION}")
     parser.add_argument("--serve", action="store_true", help="serve the UI on http://127.0.0.1 instead of a window")
     parser.add_argument("--port", type=int, default=8765, help="port for --serve (default 8765)")
     parser.add_argument("--db", type=Path, default=None, help="database file (default: %%LOCALAPPDATA%%)")
     parser.add_argument("--debug", action="store_true", help="verbose logging and dev tools")
     args = parser.parse_args(argv)
 
-    logging.basicConfig(level=logging.DEBUG if args.debug else logging.INFO,
-                        format="%(asctime)s %(levelname)s %(name)s: %(message)s")
-    db_path = args.db or storage.default_db_path()
-    store = storage.Storage(db_path)
-    log.info("database: %s", db_path)
-    try:
+    db_path = Path(args.db or storage.default_db_path()).resolve()
+    setup_logging(db_path.parent / "logs", args.debug)
+    log.info("%s %s starting; database: %s", APP_NAME, APP_VERSION, db_path)
+
+    guard = SingleInstance(db_path)
+    if not guard.acquire():
+        log.info("already open for %s", db_path)
         if args.serve:
-            api = Api(store, mode="serve")
-            serve(api, args.port)
-        else:
-            dialogs = WindowDialogs()
-            api = Api(store, mode="desktop", dialogs=dialogs)
-            run_desktop(api, dialogs, args.debug)
+            print(f"Another copy of {APP_NAME} is already using {db_path}.", file=sys.stderr)
+            return 1
+        if not focus_existing_window():
+            show_message(f"{APP_NAME} is already open.")
+        return 0
+    running = None
+    try:
+        if not args.serve and sys.platform == "win32":
+            running, _ = _create_mutex(RUNNING_MUTEX)
+        try:
+            store = storage.Storage(db_path)
+        except Exception as exc:
+            log.exception("could not open the database")
+            show_message(f"{APP_NAME} couldn't open its data file:\n{db_path}\n\n{exc}", error=True)
+            return 1
+        try:
+            if args.serve:
+                serve(Api(store, mode="serve"), args.port)
+            else:
+                dialogs = WindowDialogs()
+                api = Api(store, mode="desktop", dialogs=dialogs)
+                try:
+                    run_desktop(api, dialogs, args.debug)
+                except Exception as exc:
+                    log.exception("the window could not be opened")
+                    show_message(f"{APP_NAME} couldn't open its window.\n\n{exc}\n\n"
+                                 "If this keeps happening, install the Microsoft Edge WebView2 Runtime "
+                                 "and try again.", error=True)
+                    return 1
+        finally:
+            store.close()
     finally:
-        store.close()
+        if running:
+            _close_handle(running)
+        guard.release()
+    log.info("closed")
     return 0
 
 

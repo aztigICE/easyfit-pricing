@@ -382,6 +382,17 @@ def test_export_and_restore_backup(store, tmp_path):
     assert storage.check_database_file(safety) is None
 
 
+@pytest.mark.parametrize("folder", ["Mom's #1 backups", "50% off", "100%41 sure", "a&b=c"])
+def test_restore_from_folders_with_url_characters(store, tmp_path, folder):
+    _item(store, name="Before")
+    exported = store.backup_to(tmp_path / folder / "copy.db")
+    assert storage.check_database_file(exported) is None
+    _item(store, name="After")
+    store.restore_from(exported)
+    assert [i["name"] for i in store.load_items()] == ["Before"]
+    assert sorted(p.name for p in (tmp_path / folder).iterdir()) == ["copy.db"]
+
+
 def test_restore_rejects_bad_files_and_keeps_current(store, tmp_path):
     _item(store, name="Keep")
     junk = tmp_path / "junk.db"

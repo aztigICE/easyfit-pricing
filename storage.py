@@ -128,10 +128,15 @@ def _parse_day(value, label: str = "Date") -> date:
         raise ValidationError(f"{label}: {exc}") from exc
 
 
+def _readonly_uri(path) -> str:
+    """SQLite read-only URI for ``path``, escaped so ``#``, ``?`` and ``%`` in folder names survive."""
+    return Path(path).resolve().as_uri() + "?mode=ro"
+
+
 def check_database_file(path: Path) -> str | None:
     """Return an error message if ``path`` is not a healthy EasyFit database."""
     try:
-        conn = sqlite3.connect(f"file:{Path(path).as_posix()}?mode=ro", uri=True)
+        conn = sqlite3.connect(_readonly_uri(path), uri=True)
     except sqlite3.Error as exc:
         return f"That file can't be opened as a database ({exc})."
     try:
@@ -605,7 +610,7 @@ class Storage:
             raise ValidationError("That backup file doesn't exist.")
         staged = self.path.with_name(self.path.name + ".restore.tmp")
         try:
-            src = sqlite3.connect(f"file:{source.as_posix()}?mode=ro", uri=True)
+            src = sqlite3.connect(_readonly_uri(source), uri=True)
             dst = sqlite3.connect(str(staged))
             try:
                 src.backup(dst)

@@ -13,3 +13,7 @@ __pycache__/
 *.db-wal
 *.tmp
 backups/
+
+# Packaging output
+build/
+dist/

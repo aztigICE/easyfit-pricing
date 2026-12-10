@@ -38,6 +38,9 @@ python -m venv .venv
 
 By default, data is stored in `%LOCALAPPDATA%\EasyFit Pricing\easyfit.db`. Use `--db <path>` to choose another file.
 
+Only one copy of the app can have a given database open. Opening it again brings the existing window
+to the front instead of starting a second copy.
+
 ## Screens
 
 Ctrl+1 to Ctrl+7 switch screens, and Ctrl+S saves on Daily sales.
@@ -59,6 +62,42 @@ Ctrl+1 to Ctrl+7 switch screens, and Ctrl+S saves on Daily sales.
   A backup is also taken before every delete, and the last 20 of those are kept.
 - **Export backup** and **Restore backup** are in the sidebar. A restored file is integrity-checked first,
   and the current database is backed up before it is replaced.
+- A log is kept in `logs\easyfit.log` beside the database (about 1 MB, plus 3 older files).
+  Look there first if something goes wrong.
+
+## Building the installer
+
+Needs the `.venv` above, PyInstaller and [Inno Setup 6](https://jrsoftware.org/isinfo.php):
+
+```powershell
+.venv\Scripts\pip install -r requirements-build.txt
+winget install --id JRSoftware.InnoSetup -e --source winget --scope user
+powershell -ExecutionPolicy Bypass -File packaging\build.ps1
+```
+
+The script runs the tests, builds the app into `dist\EasyFit Pricing\`, and then makes
+`dist\EasyFit Pricing Setup <version>.exe`. Without Inno Setup it stops after the app folder.
+The version comes from `APP_VERSION` in `main.py`; raise it before each release.
+
+What the installer does:
+
+- Installs for the current Windows user only, into `%LOCALAPPDATA%\Programs\EasyFit Pricing`.
+  No administrator password is needed.
+- Adds a Start menu shortcut and, by default, a desktop shortcut.
+- Refuses to run while the app is open, and asks for it to be closed first.
+- Running a newer installer updates the app in place.
+- Uninstalling (Settings → Apps) removes the program but keeps the data folder
+  `%LOCALAPPDATA%\EasyFit Pricing`, so reinstalling picks the data up again.
+
+## Installing on the shop computer
+
+1. Copy `EasyFit Pricing Setup <version>.exe` to a USB stick and run it on the shop computer. No internet is needed;
+   Windows 11 already includes WebView2.
+2. The installer is not code-signed, so Windows may show "Windows protected your PC". Choose
+   **More info → Run anyway**. Antivirus software may also scan the app on its first start, which can take a few seconds.
+3. Use **Export backup** regularly to save a copy on a USB stick or a cloud-synced folder. The automatic
+   backups are on the same disk as the data and won't help if the computer itself fails.
+4. To update, run the newer installer. Items, sales and backups are kept.
 
 ## Project layout
 
@@ -68,7 +107,8 @@ Ctrl+1 to Ctrl+7 switch screens, and Ctrl+S saves on Daily sales.
 | `storage.py` | SQLite schema, migrations, validation, backups |
 | `reports.py` | Excel workbook builder (openpyxl) |
 | `api.py` | JSON API used by the window and by `--serve` |
-| `main.py` | Launcher |
+| `main.py` | Launcher: window or `--serve`, logging, one copy per database |
+| `packaging/` | Build script, PyInstaller recipe, Inno Setup script and app icon (`make_icon.py` redraws it) |
 | `web/` | Plain HTML, CSS and JS modules; works fully offline under a strict CSP |
 | `web/fonts/` | Inter, bundled locally (SIL Open Font License, see `OFL-Inter.txt`) |
 | `design-system/` | Design system v3 ("Clean and quiet") tokens and components the UI is built on |
