@@ -109,6 +109,23 @@ macOS blocks it: open **System Settings → Privacy & Security** and choose **Op
 On a Mac, shortcuts use ⌘ instead of Ctrl, and data is kept in `~/Library/Application Support/EasyFit Pricing`.
 **Export backup** on the Mac and **Restore backup** on Windows move the data between them.
 
+## Publishing a release
+
+Ready-made downloads for Windows and both kinds of Mac are built on GitHub
+(`.github/workflows/release.yml`) and appear on the repository's **Releases** page. To publish one:
+
+1. Raise `APP_VERSION` in `main.py` and commit.
+2. Tag the commit with the same version and push the tag:
+
+   ```powershell
+   git tag v1.0.0
+   git push origin v1.0.0
+   ```
+
+GitHub then runs the tests and builds `EasyFit-Pricing-<version>-Windows-Setup.exe`,
+`EasyFit-Pricing-<version>-Mac-AppleSilicon.zip` and `EasyFit-Pricing-<version>-Mac-Intel.zip`.
+It publishes them with the install notes from `packaging/release-notes.md`. If a build fails, nothing is published.
+
 ## Installing on the shop computer
 
 1. Copy `EasyFit Pricing Setup <version>.exe` to a USB stick and run it on the shop computer. No internet is needed;
