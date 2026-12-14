@@ -28,7 +28,7 @@ import storage
 from api import MAX_UPLOAD_BYTES, Api
 
 APP_NAME = "EasyFit Pricing"
-APP_VERSION = "1.0.1"
+APP_VERSION = "1.0.2"
 # Held while the desktop app runs so the installer can ask to close it first
 # (packaging/installer.iss uses the same name as its AppMutex).
 RUNNING_MUTEX = "EasyFitPricing.Running"

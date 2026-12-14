@@ -16,20 +16,30 @@ async function servedByEasyFit() {
   }
 }
 
+const NOT_STARTED = "The app's engine didn't start. Close the window and open EasyFit Pricing again.";
+
+// pywebview creates an empty window.pywebview.api first and adds the functions
+// later, so only a real function counts as the bridge being ready.
+function bridgeHas(name) {
+  return Boolean(window.pywebview && window.pywebview.api && typeof window.pywebview.api[name] === "function");
+}
+
 const ready = new Promise((resolve, reject) => {
   const settle = (mode) => {
     if (transport) return;
     transport = mode;
     resolve(mode);
   };
-  if (window.pywebview && window.pywebview.api && window.pywebview.api.bootstrap) return settle("desktop");
-  window.addEventListener("pywebviewready", () => settle("desktop"), { once: true });
+  if (bridgeHas("bootstrap")) return settle("desktop");
+  window.addEventListener("pywebviewready", () => {
+    if (bridgeHas("bootstrap")) settle("desktop");
+  }, { once: true });
   servedByEasyFit().then((serve) => {
     if (serve) settle("serve");
   });
   setTimeout(() => {
-    if (window.pywebview && window.pywebview.api) settle("desktop");
-    else if (!transport) reject(new Error("The app's engine didn't start. Close the window and open EasyFit Pricing again."));
+    if (bridgeHas("bootstrap")) settle("desktop");
+    else if (!transport) reject(new Error(NOT_STARTED));
   }, 15000);
 });
 
@@ -37,6 +47,7 @@ export async function call(name, ...args) {
   const mode = await ready;
   try {
     if (mode === "desktop") {
+      if (typeof window.pywebview.api[name] !== "function") return { error: NOT_STARTED };
       const result = await window.pywebview.api[name](...args);
       return result ?? {};
     }

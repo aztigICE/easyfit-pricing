@@ -429,6 +429,35 @@ def test_page_does_not_guess_the_mode_from_the_browser_engine():
     assert "pywebviewready" in source
 
 
+def _policy(text):
+    return {d.split()[0]: d.split()[1:] for d in (p.strip() for p in text.split(";")) if d}
+
+
+def test_page_policy_lets_the_mac_bridge_run_but_nothing_from_outside():
+    # pywebview builds and answers its Mac (WebKit) bridge with eval, and WebKit
+    # applies the page's CSP even to the app's own injected scripts.
+    html = (main.WEB_DIR / "index.html").read_text(encoding="utf-8")
+    meta = html.split('http-equiv="Content-Security-Policy" content="', 1)[1].split('"', 1)[0]
+    policy = _policy(meta)
+    assert policy["script-src"] == ["'self'", "'unsafe-eval'"]
+    assert policy["default-src"] == ["'self'"] and policy["connect-src"] == ["'self'"]
+    assert "'unsafe-inline'" not in meta and "http" not in meta
+
+
+def test_serve_policy_still_blocks_eval(server):
+    # In --serve both policies apply, so the stricter header keeps eval off there.
+    with urllib.request.urlopen(f"http://127.0.0.1:{server}/") as resp:
+        policy = _policy(resp.headers["Content-Security-Policy"])
+    assert policy["script-src"] == ["'self'"]
+
+
+def test_page_waits_for_the_bridge_functions_not_just_the_object():
+    # The empty window.pywebview.api object exists before its functions do.
+    source = (main.WEB_DIR / "js" / "api.js").read_text(encoding="utf-8")
+    assert "window.pywebview.api) settle" not in source
+    assert 'typeof window.pywebview.api[name] !== "function"' in source
+
+
 def test_serve_static_blocks_traversal(server):
     with pytest.raises(urllib.error.HTTPError) as e:
         urllib.request.urlopen(f"http://127.0.0.1:{server}/../storage.py")
