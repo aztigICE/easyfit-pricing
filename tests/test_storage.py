@@ -409,3 +409,13 @@ def test_restore_rejects_bad_files_and_keeps_current(store, tmp_path):
     with pytest.raises(ValidationError, match="doesn't exist"):
         store.restore_from(tmp_path / "missing.db")
     assert [i["name"] for i in store.load_items()] == ["Keep"]
+
+
+@pytest.mark.parametrize("platform, parts", [
+    ("darwin", ("Library", "Application Support", "EasyFit Pricing", "easyfit.db")),
+    ("linux", (".local", "share", "EasyFit Pricing", "easyfit.db")),
+])
+def test_default_data_folder_per_platform(monkeypatch, tmp_path, platform, parts):
+    monkeypatch.setattr(storage.sys, "platform", platform)
+    monkeypatch.setattr(storage.Path, "home", classmethod(lambda cls: tmp_path))
+    assert storage.default_db_path() == tmp_path.joinpath(*parts)

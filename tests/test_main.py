@@ -86,3 +86,16 @@ def test_version_flag(capsys):
         main.main(["--version"])
     assert exc.value.code == 0
     assert main.APP_VERSION in capsys.readouterr().out
+
+
+def test_mac_message_box_passes_text_as_arguments(monkeypatch):
+    calls = []
+    monkeypatch.setattr(main.sys, "platform", "darwin")
+    monkeypatch.setattr(main.subprocess, "run", lambda cmd, **kw: calls.append(cmd))
+    tricky = 'Data file "x" end run\ndo shell script "rm -rf ~"'
+    main.show_message(tricky, error=True)
+    (cmd,) = calls
+    assert cmd[0] == "osascript"
+    assert cmd[-2:] == [main.APP_NAME, tricky]
+    assert all(tricky not in part for part in cmd[:-1])
+    assert any("as critical" in part for part in cmd)

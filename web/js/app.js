@@ -3,6 +3,7 @@ import { h, clear } from "./dom.js";
 import { icon } from "./icons.js";
 import { call, isDesktop, downloadBase64, readFileBase64 } from "./api.js";
 import { toast, showError, openDialog, confirmDialog, emptyState, closeMenu, hideTip, pageHead, kbd } from "./ui.js";
+import { isModShortcut, modAria, modBadge, modLabel } from "./keys.js";
 import * as daily from "./pages/daily.js";
 import * as items from "./pages/items.js";
 import * as calendar from "./pages/calendar.js";
@@ -42,9 +43,9 @@ function buildNav() {
   PAGES.forEach((p, i) => {
     const link = h("button", {
       type: "button", class: "nav-link", "data-page": p.id,
-      title: `${p.title} (Ctrl+${i + 1})`, onclick: () => go(p.id),
-    }, icon(p.icon, 18), h("span", null, p.title), kbd(`^${i + 1}`, true));
-    link.setAttribute("aria-keyshortcuts", `Control+${i + 1}`);
+      title: `${p.title} (${modLabel(i + 1)})`, onclick: () => go(p.id),
+    }, icon(p.icon, 18), h("span", null, p.title), kbd(modBadge(i + 1), true));
+    link.setAttribute("aria-keyshortcuts", modAria(i + 1));
     navLinks.set(p.id, link);
     if (p.group === "bottom") {
       document.getElementById("nav-bottom").append(link);
@@ -144,7 +145,7 @@ async function restoreBackup() {
 // ------------------------------------------------------------------ keyboard
 
 document.addEventListener("keydown", (e) => {
-  if (!e.ctrlKey || e.altKey || e.metaKey) return;
+  if (!isModShortcut(e)) return;
   if (document.querySelector("dialog[open]")) {
     if (e.key.toLowerCase() === "s") e.preventDefault();
     return;

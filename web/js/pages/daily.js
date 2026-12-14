@@ -6,6 +6,7 @@ import { fmtDay, isSunday, nextSellingDay, prevSellingDay, peso, pesoCents, pct,
 import { decideNext, suggestedPrice } from "../pricing.js";
 import { loadSort, sortControl, sortHeader, sortRows } from "../sort.js";
 import { toast, showError, confirmDialog, priceChip, withTip, pageHead, statusBadge, dateGroup } from "../ui.js";
+import { modLabel } from "../keys.js";
 
 let ctx = null;
 let root = null;
@@ -105,7 +106,7 @@ function head() {
   const input = h("input", { class: "nb-input", type: "date", value: selected, "aria-label": "Sales date" });
   input.addEventListener("change", () => setDate(input.value));
   const isToday = selected === ctx.today;
-  const save = h("button", { type: "button", class: "nb-btn", disabled: data.closed || !data.rows.length, onclick: () => saveSales(), title: "Save sales (Ctrl+S)" },
+  const save = h("button", { type: "button", class: "nb-btn", disabled: data.closed || !data.rows.length, onclick: () => saveSales(), title: `Save sales (${modLabel("S")})` },
     icon("check", 18), "Save sales");
   return pageHead("Daily sales", isToday ? `Today · ${fmtDay(selected, true)}` : fmtDay(selected, true),
     isToday ? null : h("button", { type: "button", class: "nb-btn nb-btn-secondary", onclick: () => setDate(ctx.today) }, "Back to today"),

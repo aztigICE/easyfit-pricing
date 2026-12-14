@@ -1,9 +1,9 @@
-"""Draw the EasyFit Pricing icon (a white price tag on blue) and save it as a Windows .ico.
+"""Draw the EasyFit Pricing icon (a white price tag on blue) as a Windows .ico and a macOS .icns.
 
 Standard library only, so the build needs nothing extra:
 
-    python packaging\\make_icon.py                 writes packaging\\easyfit.ico
-    python packaging\\make_icon.py --png out.png   also writes a 256 px preview
+    python packaging/make_icon.py                 writes packaging/easyfit.ico and packaging/easyfit.icns
+    python packaging/make_icon.py --png out.png   also writes a 256 px preview
 """
 
 from __future__ import annotations
@@ -17,6 +17,10 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 SIZES = (16, 20, 24, 32, 40, 48, 64, 128, 256)
 SUPERSAMPLE = 4
+# macOS icon slots (PNG data): type code -> pixel size.
+ICNS_TYPES = {b"icp4": 16, b"icp5": 32, b"ic11": 32, b"icp6": 64, b"ic12": 64,
+              b"ic07": 128, b"ic08": 256, b"ic13": 256, b"ic09": 512, b"ic14": 512}
+MAC_SCALE = 0.8125          # macOS icons leave a margin around the rounded square
 
 BLUE = (0x1D, 0x4E, 0xD8)   # blue-700, the app's accent
 WHITE = (0xFF, 0xFF, 0xFF)
@@ -63,17 +67,17 @@ def _in_tag(x: float, y: float) -> bool:
     return _polygon_distance(tx, ty, TAG) <= TAG_ROUND
 
 
-def render(size: int) -> bytes:
-    """RGBA pixels, row by row."""
-    n = SUPERSAMPLE
+def render(size: int, scale: float = 1.0) -> bytes:
+    """RGBA pixels, row by row. ``scale`` below 1 shrinks the artwork inside the canvas."""
+    n = SUPERSAMPLE if size <= 256 else 2
     out = bytearray()
     for py in range(size):
         for px in range(size):
             bg = tag = 0
             for sy in range(n):
                 for sx in range(n):
-                    x = (px + (sx + 0.5) / n) / size - 0.5
-                    y = (py + (sy + 0.5) / n) / size - 0.5
+                    x = ((px + (sx + 0.5) / n) / size - 0.5) / scale
+                    y = ((py + (sy + 0.5) / n) / size - 0.5) / scale
                     if _in_rounded_square(x, y):
                         bg += 1
                         if _in_tag(x, y):
@@ -110,14 +114,24 @@ def ico(images: dict[int, bytes]) -> bytes:
     return struct.pack("<HHH", 0, 1, len(images)) + entries + blobs
 
 
+def icns(images: dict[int, bytes]) -> bytes:
+    body = b"".join(kind + struct.pack(">I", 8 + len(images[size])) + images[size]
+                    for kind, size in ICNS_TYPES.items())
+    return b"icns" + struct.pack(">I", 8 + len(body)) + body
+
+
 def main(argv=None) -> int:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--out", type=Path, default=HERE / "easyfit.ico")
+    parser.add_argument("--icns", type=Path, default=HERE / "easyfit.icns")
     parser.add_argument("--png", type=Path, help="also write a 256 px PNG preview")
     args = parser.parse_args(argv)
     images = {size: png(size, render(size)) for size in SIZES}
     args.out.write_bytes(ico(images))
     print(f"wrote {args.out}")
+    mac = {size: png(size, render(size, MAC_SCALE)) for size in sorted(set(ICNS_TYPES.values()))}
+    args.icns.write_bytes(icns(mac))
+    print(f"wrote {args.icns}")
     if args.png:
         args.png.write_bytes(images[256])
         print(f"wrote {args.png}")

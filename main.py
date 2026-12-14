@@ -91,8 +91,20 @@ def show_message(text: str, error: bool = False) -> None:
 
         flags = 0x10 if error else 0x40  # MB_ICONERROR / MB_ICONINFORMATION
         ctypes.windll.user32.MessageBoxW(None, text, APP_NAME, flags)
-    else:
+        return
+    if sys.stderr is not None:
         print(text, file=sys.stderr)
+    if sys.platform == "darwin":
+        # The text travels as an argument, never spliced into the script.
+        script = ["on run argv", "display alert (item 1 of argv) message (item 2 of argv) as "
+                  + ("critical" if error else "informational"), "end run"]
+        cmd = ["osascript"]
+        for line in script:
+            cmd += ["-e", line]
+        try:
+            subprocess.run(cmd + [APP_NAME, text], check=False, timeout=600)
+        except (OSError, subprocess.SubprocessError):
+            log.warning("could not show message: %s", text)
 
 
 # --------------------------------------------------------------------------- single instance

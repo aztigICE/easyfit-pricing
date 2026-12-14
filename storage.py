@@ -79,6 +79,8 @@ def default_db_path() -> Path:
     if sys.platform == "win32":
         base = os.environ.get("LOCALAPPDATA") or str(Path.home() / "AppData" / "Local")
         return Path(base) / "EasyFit Pricing" / "easyfit.db"
+    if sys.platform == "darwin":
+        return Path.home() / "Library" / "Application Support" / "EasyFit Pricing" / "easyfit.db"
     return Path.home() / ".local" / "share" / "EasyFit Pricing" / "easyfit.db"
 
 
@@ -240,12 +242,12 @@ class Storage:
             if today < last:
                 warnings.append(
                     f"Your computer's date ({fmt_day(today)}) is earlier than the last time "
-                    f"EasyFit Pricing was opened ({fmt_day(last)}). Check the Windows clock before saving sales."
+                    f"EasyFit Pricing was opened ({fmt_day(last)}). Check the computer's clock before saving sales."
                 )
             elif today > last + timedelta(days=CLOCK_JUMP_DAYS):
                 warnings.append(
                     f"It's been more than {CLOCK_JUMP_DAYS} days since EasyFit Pricing was last opened "
-                    f"({fmt_day(last)}). If that's not right, check the Windows clock. "
+                    f"({fmt_day(last)}). If that's not right, check the computer's clock. "
                     "Unentered selling days count as 0 sold."
                 )
         if last is None or today > last:

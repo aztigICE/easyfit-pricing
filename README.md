@@ -36,7 +36,7 @@ python -m venv .venv
 | `python main.py --debug` | Desktop app with developer tools |
 | `pytest -v` | Test suite |
 
-By default, data is stored in `%LOCALAPPDATA%\EasyFit Pricing\easyfit.db`. Use `--db <path>` to choose another file.
+By default, data is stored in `%LOCALAPPDATA%\EasyFit Pricing\easyfit.db` (on a Mac, `~/Library/Application Support/EasyFit Pricing`). Use `--db <path>` to choose another file.
 
 Only one copy of the app can have a given database open. Opening it again brings the existing window
 to the front instead of starting a second copy.
@@ -88,6 +88,26 @@ What the installer does:
 - Running a newer installer updates the app in place.
 - Uninstalling (Settings → Apps) removes the program but keeps the data folder
   `%LOCALAPPDATA%\EasyFit Pricing`, so reinstalling picks the data up again.
+
+## Building on a Mac (test builds)
+
+The app also runs on macOS 11 or newer. A Mac app has to be built on a Mac:
+
+1. Install Python 3.11 or newer from [python.org](https://www.python.org/downloads/macos/).
+2. Get the code (`git clone`, or copy the folder without its `.venv`).
+3. In Terminal, in the project folder:
+
+   ```bash
+   bash packaging/build_mac.sh --install
+   ```
+
+The first run creates `.venv` and installs the requirements, so it needs internet once. It then runs the tests,
+builds `dist/EasyFit Pricing.app` and a zip of it, and copies the app into Applications.
+An app built on the same Mac opens normally. A copy brought from another Mac is unsigned, so the first time
+macOS blocks it: open **System Settings → Privacy & Security** and choose **Open Anyway**.
+
+On a Mac, shortcuts use ⌘ instead of Ctrl, and data is kept in `~/Library/Application Support/EasyFit Pricing`.
+**Export backup** on the Mac and **Restore backup** on Windows move the data between them.
 
 ## Installing on the shop computer
 

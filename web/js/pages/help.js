@@ -1,6 +1,7 @@
 // How pricing works: the rules in plain English, a page guide and the backup guide.
 import { h, clear } from "../dom.js";
 import { pageHead } from "../ui.js";
+import { MOD_NAME } from "../keys.js";
 
 export async function mount(container) {
   clear(container);
@@ -61,11 +62,11 @@ export async function mount(container) {
           h("li", null, "A backup is saved automatically every day (the newest 60 are kept), and before anything is deleted (newest 20)."),
           h("li", null, h("strong", null, "Export Backup "), "(bottom of the sidebar) saves a copy of all your data as a .db file — keep one on a USB stick."),
           h("li", null, h("strong", null, "Restore Backup "), "replaces everything with a backup file. The file is checked first, and a safety copy of your current data is saved before the swap."),
-          h("li", null, "If the app warns that the computer's date looks wrong, fix the Windows clock before saving sales."))),
+          h("li", null, "If the app warns that the computer's date looks wrong, fix the computer's clock before saving sales."))),
 
       h("section", null, h("h2", null, "Keyboard"),
         h("ul", null,
-          h("li", null, kbd("Ctrl"), " + ", kbd("1"), " … ", kbd("7"), " switch pages."),
-          h("li", null, kbd("Ctrl"), " + ", kbd("S"), " saves Daily sales."),
+          h("li", null, kbd(MOD_NAME), " + ", kbd("1"), " … ", kbd("7"), " switch pages."),
+          h("li", null, kbd(MOD_NAME), " + ", kbd("S"), " saves Daily sales."),
           h("li", null, kbd("Enter"), " / ", kbd("↓"), " and ", kbd("↑"), " move between pieces-sold boxes.")))));
 }
