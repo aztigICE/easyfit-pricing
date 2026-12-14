@@ -28,7 +28,7 @@ import storage
 from api import MAX_UPLOAD_BYTES, Api
 
 APP_NAME = "EasyFit Pricing"
-APP_VERSION = "1.0.0"
+APP_VERSION = "1.0.1"
 # Held while the desktop app runs so the installer can ask to close it first
 # (packaging/installer.iss uses the same name as its AppMutex).
 RUNNING_MUTEX = "EasyFitPricing.Running"
@@ -37,6 +37,8 @@ LOG_FILES_KEPT = 3
 WEB_DIR = Path(__file__).resolve().parent / "web"
 WRITE_CHUNK = 16 * 1024
 WINDOW_BG = "#FFFFFF"
+# Sent with every --serve response; the page reads it to pick fetch over the desktop bridge.
+SERVE_MODE_HEADER = "X-EasyFit-Mode"
 CSP = (
     "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data: blob:; "
     "font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'none'; "
@@ -244,6 +246,7 @@ def make_handler(api: Api, port: int):
             self.send_header("X-Content-Type-Options", "nosniff")
             self.send_header("Referrer-Policy", "no-referrer")
             self.send_header("Cache-Control", "no-store")
+            self.send_header(SERVE_MODE_HEADER, "serve")
             self.end_headers()
 
         def _write_body(self, data: bytes) -> None:

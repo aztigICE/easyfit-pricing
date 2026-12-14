@@ -17,3 +17,4 @@ backups/
 # Packaging output
 build/
 dist/
+logs/

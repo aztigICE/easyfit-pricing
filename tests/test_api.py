@@ -412,6 +412,23 @@ def test_serve_rejects_private_unknown_and_foreign_host(server):
     assert e.value.code == 403
 
 
+def test_serve_marks_its_pages_so_the_browser_uses_fetch(server):
+    # The page asks for "/" and checks this header to tell --serve from the desktop window.
+    with urllib.request.urlopen(f"http://127.0.0.1:{server}/") as resp:
+        assert resp.headers[main.SERVE_MODE_HEADER] == "serve"
+    _, _, headers = _post(server, "bootstrap", [])
+    assert headers[main.SERVE_MODE_HEADER] == "serve"
+
+
+def test_page_does_not_guess_the_mode_from_the_browser_engine():
+    # The Mac window is WebKit, not Edge, so sniffing window.chrome.webview sent
+    # every call to the wrong server there.
+    source = (main.WEB_DIR / "js" / "api.js").read_text(encoding="utf-8")
+    assert "chrome.webview" not in source
+    assert main.SERVE_MODE_HEADER in source
+    assert "pywebviewready" in source
+
+
 def test_serve_static_blocks_traversal(server):
     with pytest.raises(urllib.error.HTTPError) as e:
         urllib.request.urlopen(f"http://127.0.0.1:{server}/../storage.py")
