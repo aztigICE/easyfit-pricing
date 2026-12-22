@@ -1,4 +1,4 @@
-// Client-side sorting shared by Daily sales, Items, Pricing calendar and 3-week history.
+// Client-side sorting shared by Daily sales, Items, Pricing calendar, 3-week history and Inventory & sales.
 // Same rules as pricing.sort_rows in Python (used for the Excel report).
 import { h } from "./dom.js";
 import { icon } from "./icons.js";

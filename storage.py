@@ -1,7 +1,7 @@
 """SQLite persistence for EasyFit Pricing.
 
 Owns the schema and migrations (``PRAGMA user_version``), all-or-nothing
-sales saves, restock locking, retention, integrity checks and backups.
+sales saves, restock locking, closing, retention, integrity checks and backups.
 Pricing maths comes from :mod:`pricing`; this module never formats UI text
 beyond user-facing validation messages.
 """
@@ -13,6 +13,7 @@ import os
 import re
 import sqlite3
 import sys
+import unicodedata
 from contextlib import contextmanager
 from datetime import date, datetime, timedelta
 from pathlib import Path
@@ -21,7 +22,7 @@ import pricing
 
 log = logging.getLogger("easyfit.storage")
 
-SCHEMA_VERSION = 1
+SCHEMA_VERSION = 3
 RETENTION_DAYS = 60
 CLOCK_JUMP_DAYS = 14
 DAILY_BACKUPS_KEPT = 60
@@ -32,14 +33,19 @@ MAX_INVENTORY = 100_000
 MAX_PRICE = 100_000
 MAX_PIECES = 100_000
 MAX_DAYS_AHEAD = 366
+MAX_COST = 100_000_000
+MAX_BALE_LENGTH = 60
 
 DAILY_PREFIX = "easyfit-daily-"
 PRE_DELETE_PREFIX = "easyfit-pre-delete-"
 PRE_RESTORE_PREFIX = "easyfit-pre-restore-"
+PRE_UPGRADE_PREFIX = "easyfit-pre-upgrade-"
+PRE_UPGRADE_BACKUPS_KEPT = 20
 
 REQUIRED_TABLES = {"items", "batches", "daily_sales", "app_meta"}
 
-SCHEMA = """
+# Version 1 exactly as 1.0.x created it. Later versions change it only through MIGRATIONS.
+SCHEMA_V1 = """
 CREATE TABLE items (
     id INTEGER PRIMARY KEY,
     name TEXT NOT NULL COLLATE NOCASE UNIQUE,
@@ -69,6 +75,31 @@ CREATE TABLE app_meta (
 );
 CREATE INDEX idx_batches_item ON batches(item_id);
 """
+
+
+def _statements(sql: str) -> list[str]:
+    return [s for s in (part.strip() for part in sql.split(";")) if s]
+
+
+def _create_v1(conn: sqlite3.Connection) -> None:
+    for stmt in _statements(SCHEMA_V1):
+        conn.execute(stmt)
+
+
+def _add_arrival_details(conn: sqlite3.Connection) -> None:
+    """v2: optional cost and bale name per arrival. Records only; pricing never reads them."""
+    conn.execute("ALTER TABLE batches ADD COLUMN cost INTEGER CHECK (cost IS NULL OR cost >= 0)")
+    conn.execute("ALTER TABLE batches ADD COLUMN bale_name TEXT")
+
+
+def _add_closed_date(conn: sqlite3.Connection) -> None:
+    """v3: the last day on sale of an arrival closed with pieces left."""
+    conn.execute("ALTER TABLE batches ADD COLUMN closed_date TEXT")
+
+
+# MIGRATIONS[n] takes a database from version n to n + 1. A new database runs
+# every step, so it always ends up identical to an upgraded one.
+MIGRATIONS = [_create_v1, _add_arrival_details, _add_closed_date]
 
 
 class ValidationError(Exception):
@@ -121,6 +152,29 @@ def clean_name(name) -> str:
     if any(ord(c) < 32 or ord(c) == 127 for c in name):
         raise ValidationError("Item name can't contain control characters.")
     return name
+
+
+def clean_cost(value) -> int | None:
+    """What an arrival cost, in whole pesos. ``None`` or blank means "not entered", which is not ₱0."""
+    if value is None or (isinstance(value, str) and not value.strip()):
+        return None
+    return _plain_int(value, "Cost", 0, MAX_COST)
+
+
+def clean_bale_name(value) -> str | None:
+    """A bale label: trimmed, inner spaces collapsed. Blank means "not entered"."""
+    if value is None:
+        return None
+    if not isinstance(value, str):
+        raise ValidationError("Bale name must be text.")
+    if any(unicodedata.category(c) == "Cc" for c in value):
+        raise ValidationError("Bale name can't contain control characters.")
+    value = " ".join(value.split())
+    if not value:
+        return None
+    if len(value) > MAX_BALE_LENGTH:
+        raise ValidationError(f"Bale name must be {MAX_BALE_LENGTH} characters or fewer.")
+    return value
 
 
 def _parse_day(value, label: str = "Date") -> date:
@@ -192,17 +246,37 @@ class Storage:
             log.error("quick_check failed: %s", result)
         conn.execute("PRAGMA foreign_keys = ON")
         conn.execute("PRAGMA synchronous = FULL")
-        self._migrate()
+        try:
+            self._migrate()
+        except BaseException:
+            self.close()
+            raise
 
     def _migrate(self) -> None:
+        """Run each pending step of MIGRATIONS in its own transaction, oldest first."""
         version = self.conn.execute("PRAGMA user_version").fetchone()[0]
-        if version > SCHEMA_VERSION:
+        target = SCHEMA_VERSION
+        if version > target:
             raise RuntimeError("This database was created by a newer version of EasyFit Pricing.")
-        if version == 0:
+        if version == target:
+            return
+        if version > 0 and self.conn.execute("SELECT EXISTS (SELECT 1 FROM items)").fetchone()[0]:
+            backup = self._safe_backup(
+                self.backup_dir / f"{PRE_UPGRADE_PREFIX}v{target}-{self._stamp()}.db",
+                PRE_UPGRADE_PREFIX, PRE_UPGRADE_BACKUPS_KEPT,
+            )
+            if backup is None:
+                self.warnings.append(
+                    "EasyFit Pricing couldn't save a backup before updating your data to this version. "
+                    "Your data is fine; use Export Backup to save a copy now."
+                )
+            else:
+                log.info("backed up version %d database to %s before upgrading", version, backup)
+        for step in range(version, target):
             with self._tx():
-                for stmt in filter(None, (s.strip() for s in SCHEMA.split(";"))):
-                    self.conn.execute(stmt)
-                self.conn.execute(f"PRAGMA user_version = {SCHEMA_VERSION}")
+                MIGRATIONS[step](self.conn)
+                self.conn.execute(f"PRAGMA user_version = {step + 1}")
+            log.info("database upgraded to version %d", step + 1)
 
     def close(self) -> None:
         if self.conn is not None:
@@ -272,6 +346,9 @@ class Storage:
                 "initial_inventory": r["initial_inventory"],
                 "locked_start_date": _date(r["locked_start_date"]),
                 "sold_out_date": _date(r["sold_out_date"]),
+                "cost": r["cost"],
+                "bale_name": r["bale_name"],
+                "closed_date": _date(r["closed_date"]),
                 "sales": {},
             }
             batches[b["id"]] = b
@@ -298,11 +375,12 @@ class Storage:
 
     @staticmethod
     def is_hidden(item: dict, today: date) -> bool:
-        """Items whose latest batch sold out more than 60 days ago are hidden."""
+        """Items whose latest batch sold out or was closed more than 60 days ago are hidden from the price pages."""
         if not item["batches"]:
             return True
-        so = item["batches"][-1]["sold_out_date"]
-        return so is not None and (today - so).days > RETENTION_DAYS
+        last = item["batches"][-1]
+        ended = last["closed_date"] or last["sold_out_date"]
+        return ended is not None and (today - ended).days > RETENTION_DAYS
 
     def visible_items(self, today: date | None = None) -> list[dict]:
         today = today or self.today_fn()
@@ -310,7 +388,7 @@ class Storage:
 
     # ------------------------------------------------------------ arrivals
 
-    def add_arrival(self, name, initial_inventory, arrival_date, arrival_price) -> dict:
+    def add_arrival(self, name, initial_inventory, arrival_date, arrival_price, cost=None, bale_name=None) -> dict:
         name = clean_name(name)
         inv = _plain_int(initial_inventory, "Initial inventory", 1, MAX_INVENTORY)
         price = _plain_int(arrival_price, "Arrival price", pricing.PRICE_STEP, MAX_PRICE)
@@ -321,7 +399,10 @@ class Storage:
         today = self.today_fn()
         if arrival > today + timedelta(days=MAX_DAYS_AHEAD):
             raise ValidationError("Arrival date can't be more than a year from today.")
+        cost = clean_cost(cost)
+        bale_name = clean_bale_name(bale_name)
         with self._tx():
+            bale_name = self._existing_bale_spelling(bale_name)
             existing = self.find_item_by_name(name)
             if existing:
                 item_id = existing["id"]
@@ -347,8 +428,8 @@ class Storage:
                 locked = arrival
             cur = self.conn.execute(
                 "INSERT INTO batches(item_id, batch_num, arrival_date, arrival_price, initial_inventory, "
-                "locked_start_date) VALUES(?, ?, ?, ?, ?, ?)",
-                (item_id, batch_num, arrival.isoformat(), price, inv, _iso(locked)),
+                "locked_start_date, cost, bale_name) VALUES(?, ?, ?, ?, ?, ?, ?, ?)",
+                (item_id, batch_num, arrival.isoformat(), price, inv, _iso(locked), cost, bale_name),
             )
             batch_id = cur.lastrowid
             self._reevaluate_item(item_id)
@@ -371,6 +452,122 @@ class Storage:
                 raise ValidationError(f"There's already an item called {clash['name']}.")
             self.conn.execute("UPDATE items SET name = ? WHERE id = ?", (new_name, item_id))
         return new_name
+
+    # ------------------------------------------------------------ cost and bale (records only)
+
+    def _existing_bale_spelling(self, bale_name: str | None, exclude_batch: int | None = None) -> str | None:
+        """Reuse the first spelling of a bale name that differs only in case or spacing.
+
+        The arrival being edited is left out, so the only arrival using a name can still respell it.
+        """
+        if bale_name is None:
+            return None
+        key = bale_name.casefold()
+        rows = self.conn.execute(
+            "SELECT bale_name, MIN(id) AS first FROM batches "
+            "WHERE bale_name IS NOT NULL AND id IS NOT ? GROUP BY bale_name",
+            (exclude_batch,),
+        ).fetchall()
+        matches = sorted((r["first"], r["bale_name"]) for r in rows if r["bale_name"].casefold() == key)
+        return matches[0][1] if matches else bale_name
+
+    def list_bale_names(self) -> list[str]:
+        """Distinct bale names, A to Z, ignoring case."""
+        seen: dict[str, str] = {}
+        for r in self.conn.execute(
+            "SELECT bale_name, MIN(id) AS first FROM batches WHERE bale_name IS NOT NULL "
+            "GROUP BY bale_name ORDER BY first"
+        ):
+            seen.setdefault(r["bale_name"].casefold(), r["bale_name"])
+        return sorted(seen.values(), key=lambda n: (n.casefold(), n))
+
+    def update_arrival_details(self, batch_id, cost, bale_name) -> dict:
+        """Change an arrival's cost and bale name. Nothing else, so no price or state can move."""
+        batch_id = _plain_int(batch_id, "Arrival", 1, 2**62)
+        cost = clean_cost(cost)
+        bale_name = clean_bale_name(bale_name)
+        with self._tx():
+            if self.conn.execute("SELECT 1 FROM batches WHERE id = ?", (batch_id,)).fetchone() is None:
+                raise ValidationError("That arrival no longer exists. Refresh and try again.")
+            bale_name = self._existing_bale_spelling(bale_name, exclude_batch=batch_id)
+            self.conn.execute("UPDATE batches SET cost = ?, bale_name = ? WHERE id = ?", (cost, bale_name, batch_id))
+        return {"batch_id": batch_id, "cost": cost, "bale_name": bale_name}
+
+    # ------------------------------------------------------------ closing
+
+    @staticmethod
+    def last_day_range(batch: dict, today: date) -> tuple[date, date]:
+        """Earliest and latest day a batch can be closed on: from its last sale (or its start) to today."""
+        sold_days = [d for d, n in batch["sales"].items() if n > 0]
+        return (max([batch["locked_start_date"], *sold_days]),
+                today if pricing.is_selling_day(today) else pricing.prev_selling_day(today))
+
+    @staticmethod
+    def newer_batch_in_use(batches: list[dict], index: int, sales: list[dict] | None = None) -> str | None:
+        """Why the batches after ``index`` can't go back to waiting, or ``None`` when they can."""
+        for j in range(index + 1, len(batches)):
+            num = batches[j]["batch_num"]
+            if sum((sales[j] if sales else batches[j]["sales"]).values()) > 0:
+                return f"batch {num} already has sales. Use Correct sales to clear batch {num}'s sales first."
+            if batches[j]["closed_date"] is not None:
+                return f"batch {num} is closed. Reopen batch {num} first."
+        return None
+
+    def _batch_in_item(self, batch_id) -> tuple[dict, int, str]:
+        batch_id = _plain_int(batch_id, "Arrival", 1, 2**62)
+        row = self.conn.execute("SELECT item_id FROM batches WHERE id = ?", (batch_id,)).fetchone()
+        if row is None:
+            raise ValidationError("That arrival no longer exists. Refresh and try again.")
+        item = self.load_item(row["item_id"])
+        index = next(i for i, b in enumerate(item["batches"]) if b["id"] == batch_id)
+        label = item["name"] if len(item["batches"]) == 1 else f"{item['name']} (batch {item['batches'][index]['batch_num']})"
+        return item, index, label
+
+    def close_arrival(self, batch_id, last_day=None) -> dict:
+        """End a batch that still has pieces left. ``last_day`` is its last day on sale (today by default).
+
+        The leftover pieces stay on record and are never counted as sold. A
+        waiting restock then starts the way it does after a sell-out.
+        """
+        with self._tx():
+            item, index, label = self._batch_in_item(batch_id)
+            b = item["batches"][index]
+            today = self.today_fn()
+            if b["closed_date"] is not None:
+                raise ValidationError(f"{label} is already closed.")
+            if b["sold_out_date"] is not None:
+                raise ValidationError(f"{label} is already sold out, so there is nothing to close.")
+            start = b["locked_start_date"]
+            if start is None or start > today:
+                raise ValidationError(f"{label} isn't on sale yet, so it can't be closed.")
+            earliest, latest = self.last_day_range(b, today)
+            day = latest if last_day in (None, "") else _parse_day(last_day, "Last day on sale")
+            if not pricing.is_selling_day(day):
+                raise ValidationError("The shop is closed on Sundays. Pick the last day it was on sale.")
+            if day > latest:
+                raise ValidationError("The last day on sale can't be later than today.")
+            if day < start:
+                raise ValidationError(f"{label} went on sale {fmt_day(start)}. The last day can't be before that.")
+            if day < earliest:
+                raise ValidationError(f"{label} has sales on {fmt_day(earliest)}. The last day can't be before that.")
+            self.conn.execute("UPDATE batches SET closed_date = ? WHERE id = ?", (day.isoformat(), b["id"]))
+            self._reevaluate_item(item["id"])
+        return {"batch_id": b["id"], "closed_date": day.isoformat(),
+                "stock_left": b["initial_inventory"] - sum(b["sales"].values())}
+
+    def reopen_arrival(self, batch_id) -> dict:
+        """Undo :meth:`close_arrival`. Newer batches go back to waiting, so none may be in use yet."""
+        with self._tx():
+            item, index, label = self._batch_in_item(batch_id)
+            b = item["batches"][index]
+            if b["closed_date"] is None:
+                raise ValidationError(f"{label} isn't closed.")
+            blocked = self.newer_batch_in_use(item["batches"], index)
+            if blocked:
+                raise ValidationError(f"{label} can't be reopened: {blocked}")
+            self.conn.execute("UPDATE batches SET closed_date = NULL WHERE id = ?", (b["id"],))
+            self._reevaluate_item(item["id"])
+        return {"batch_id": b["id"]}
 
     # ------------------------------------------------------------ sales
 
@@ -434,6 +631,10 @@ class Storage:
             for day, _ in mine:
                 if day < locked:
                     raise ValidationError(f"{label} goes on sale {fmt_day(locked)} — no sales before then.")
+                if b["closed_date"] is not None and day > b["closed_date"]:
+                    raise ValidationError(
+                        f"{label} was closed on {fmt_day(b['closed_date'])}. Reopen it to save later sales."
+                    )
                 for newer in batches[i + 1:]:
                     nl = newer["locked_start_date"]
                     if nl is not None and day >= nl:
@@ -457,18 +658,15 @@ class Storage:
                 raise ValidationError(f"{label}: total sales would be more than the {inv} pieces that arrived.")
 
             # Undo sell-out: a sold-out batch coming back while a newer batch is locked.
+            # A closed batch has ended either way, so the newer batch keeps its start.
             was_sold_out = b["sold_out_date"] is not None
             now_sold_out = pricing.sold_out_date(inv, locked, new_sales[i]) is not None
-            if was_sold_out and not now_sold_out:
+            if was_sold_out and not now_sold_out and b["closed_date"] is None:
                 locked_newer = [n for n in batches[i + 1:] if n["locked_start_date"] is not None]
                 if locked_newer:
-                    for j in range(i + 1, len(batches)):
-                        if sum(new_sales[j].values()) > 0:
-                            raise ValidationError(
-                                f"{label} would no longer be sold out, but batch {batches[j]['batch_num']} "
-                                f"already has sales. Use Correct sales on {name} to clear batch "
-                                f"{batches[j]['batch_num']}'s sales first."
-                            )
+                    blocked = self.newer_batch_in_use(batches, i, new_sales)
+                    if blocked:
+                        raise ValidationError(f"{label} would no longer be sold out, but {blocked}")
                     unlock.update(n["id"] for n in batches[i + 1:])
 
         for (batch_id, day), pieces in incoming.items():
@@ -485,20 +683,23 @@ class Storage:
         self._reevaluate_item(item_id)
 
     def _reevaluate_item(self, item_id: int) -> None:
-        """Recompute start locks and sold-out dates for one item's batches."""
+        """Recompute start locks and sold-out dates for one item's batches.
+
+        A batch with sales, or one that was closed, keeps the start it already has.
+        """
         item = self.load_item(item_id)
-        prev_sold_out: date | None = None
+        prev_ended: date | None = None
         for i, b in enumerate(item["batches"]):
-            actual = sum(b["sales"].values())
+            in_use = sum(b["sales"].values()) > 0 or b["closed_date"] is not None
             if i == 0:
                 locked = b["locked_start_date"] or pricing.to_selling_day(b["arrival_date"])
-            elif prev_sold_out is not None:
-                if b["locked_start_date"] is None or actual == 0:
-                    locked = max(pricing.to_selling_day(b["arrival_date"]), pricing.next_selling_day(prev_sold_out))
+            elif prev_ended is not None:
+                if b["locked_start_date"] is None or not in_use:
+                    locked = max(pricing.to_selling_day(b["arrival_date"]), pricing.next_selling_day(prev_ended))
                 else:
                     locked = b["locked_start_date"]
             else:
-                locked = b["locked_start_date"] if actual > 0 else None
+                locked = b["locked_start_date"] if in_use else None
 
             if locked is None:
                 self.conn.execute("DELETE FROM daily_sales WHERE batch_id = ? AND pieces_sold = 0", (b["id"],))
@@ -509,16 +710,17 @@ class Storage:
                     (b["id"], locked.isoformat()),
                 )
                 so = pricing.sold_out_date(b["initial_inventory"], locked, b["sales"])
-                if so is not None:
+                last_day = so or b["closed_date"]
+                if last_day is not None:
                     self.conn.execute(
                         "DELETE FROM daily_sales WHERE batch_id = ? AND pieces_sold = 0 AND sale_date > ?",
-                        (b["id"], so.isoformat()),
+                        (b["id"], last_day.isoformat()),
                     )
             self.conn.execute(
                 "UPDATE batches SET locked_start_date = ?, sold_out_date = ? WHERE id = ?",
                 (_iso(locked), _iso(so), b["id"]),
             )
-            prev_sold_out = so
+            prev_ended = b["closed_date"] or so
 
     # ------------------------------------------------------------ deletes
 

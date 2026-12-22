@@ -1,3 +1,17 @@
+## What's new in 1.1.0
+
+- Each arrival can record its **Cost** (whole pesos) and the **Bale** it came from. Both are optional and never change a price.
+  Once a bale name has been used, the Bale box offers it again.
+- Existing arrivals start with both empty. The Items page shows how many have no cost or bale yet, with a **Fill in** link.
+  Filling them in is never required, and **Cost and bale** in each item's menu edits them later.
+- A new **Inventory & sales** screen shows each item's latest arrival: pieces, what sold, what is left, days on sale,
+  suggested price, cost and bale. Rows turn grey once an arrival has sold out or been closed. Choose an item to see all its arrivals.
+- The Excel report has two new coloured sheets, **Inventory & sales** and **Arrival history**, after the three price sheets.
+- **Close arrival** (in each item's menu on Items) ends an arrival that still has pieces left. The leftovers stay on record,
+  never as sold, and a waiting restock goes on sale the next selling day. **Reopen** undoes it until the restock has sales.
+- The first start of 1.1.0 saves a backup of your data (in the `backups` folder, named `easyfit-pre-upgrade-v3-…`)
+  and then adds the new empty fields. Nothing else in your data changes.
+
 ## Downloads
 
 | Computer | File |

@@ -94,7 +94,7 @@ function render() {
   if (!data.rows.length) {
     root.append(h("div", { class: "nb-alert nb-tone-neutral" },
       h("strong", { class: "nb-alert-title" }, `Nothing on sale on ${fmtDay(selected, true)}`),
-      "Items appear here from the day they go on sale until the day they sell out. Check the date, or add an arrival on Items."));
+      "Items appear here from the day they go on sale until they sell out or are closed. Check the date, or add an arrival on Items."));
     return;
   }
   tableHost = h("div", { class: "table-card" });
@@ -157,6 +157,7 @@ function tomorrowCell(row, c) {
   if (c.next.price === null) {
     return [h("span", { class: "chip-sold-out" }, "Sold out"), h("span", { class: "reason" }, "Next batch takes over")];
   }
+  if (row.closing) return [h("span", { class: "chip-sold-out" }, "Closed"), h("span", { class: "reason" }, "Last day on sale")];
   const chip = c.next.price < row.price ? priceChip(c.next.price, row.price) : priceChip(c.next.price);
   const why = c.next.reason === "Hold" ? `Hold · next check ${fmtDay(nextDay)}` : `${c.next.reason} · ${fmtDay(nextDay)}`;
   return [chip, h("span", { class: "reason" }, why)];

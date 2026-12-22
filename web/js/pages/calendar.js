@@ -69,14 +69,14 @@ function forecastStats() {
   const rows = data.rows;
   const days = data.days;
   const onFloor = rows.filter((r) => r.price !== null);
-  const coming = rows.filter((r) => r.price === null && r.status !== "Sold out");
+  const coming = rows.filter((r) => r.price === null && !["Sold out", "Closed"].includes(r.status));
   const firstDayOf = (r) => days[r.cells.findIndex((c) => c.state === "price")];
   const comingDates = coming.map(firstDayOf).filter(Boolean).sort();
   const floorSub = coming.length
     ? `${int(coming.length)} more arriving ${comingDates.length ? fmtDay(comingDates[0]) : "soon"}`
     : "Everything is on sale";
 
-  const units = rows.reduce((a, r) => a + (r.stock_left || 0), 0);
+  const units = rows.filter((r) => r.status !== "Closed").reduce((a, r) => a + (r.stock_left || 0), 0);
   const unitsSub = rows.length <= 4 ? `${rows.map((r) => int(r.stock_left)).join(" · ")} by item` : `across ${plural(rows.length, "item")}`;
 
   let dropIdx = -1;
@@ -136,6 +136,7 @@ function newBadge(text = "New") {
 function forecastCell(row, cell, day, i, todayISO) {
   const base = dayClasses(day, i, todayISO);
   if (cell.state === "before") return h("td", { class: [...base, "is-before"], "aria-label": "Not on sale yet" });
+  if (cell.state === "closed") return h("td", { class: [...base, "is-empty"] }, h("span", { class: "cell-sub" }, "Closed"));
   if (cell.state === "sold_out") return h("td", { class: [...base, "is-empty"] }, h("span", { class: "cell-sub" }, "Sold out"));
   const td = h("td", { class: [...base, cell.dropped && "is-drop", cell.projected && "is-projected", cell.label && "is-start"], tabindex: "0" },
     cell.label ? newBadge(cell.tentative ? "New ~" : "New") : null,
@@ -193,7 +194,7 @@ function renderGrid() {
       return td;
     });
     const priceNow = row.price !== null ? priceChip(row.price, row.old_price)
-      : h("span", { class: row.status === "Sold out" ? "chip-sold-out" : "nb-badge nb-tone-blue" }, row.status);
+      : h("span", { class: ["Sold out", "Closed"].includes(row.status) ? "chip-sold-out" : "nb-badge nb-tone-blue" }, row.status);
     return h("tr", null,
       h("th", { scope: "row", class: "sticky-1" }, h("div", { class: "item-name" }, h("span", null, row.name),
         h("span", { class: "row-meta" }, row.batch_count > 1 ? `Batch ${row.batch_num} · ${int(row.stock_left)} left` : `${int(row.stock_left)} left`))),

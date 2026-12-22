@@ -1,0 +1,5553 @@
+{
+ "get_calendar_history": {
+  "days": [
+   "2026-10-28",
+   "2026-10-29",
+   "2026-10-30",
+   "2026-10-31",
+   "2026-11-02",
+   "2026-11-03",
+   "2026-11-04",
+   "2026-11-05",
+   "2026-11-06",
+   "2026-11-07",
+   "2026-11-09",
+   "2026-11-10",
+   "2026-11-11",
+   "2026-11-12",
+   "2026-11-13",
+   "2026-11-14",
+   "2026-11-16",
+   "2026-11-17",
+   "2026-11-18",
+   "2026-11-19",
+   "2026-11-20",
+   "2026-11-21",
+   "2026-11-23",
+   "2026-11-24",
+   "2026-11-25",
+   "2026-11-26",
+   "2026-11-27",
+   "2026-11-28",
+   "2026-11-30",
+   "2026-12-01"
+  ],
+  "rows": [
+   {
+    "arrival_date": "2026-11-16",
+    "arrival_price": 50,
+    "batch_count": 1,
+    "batch_id": 8,
+    "batch_num": 1,
+    "can_delete_newest": false,
+    "cells": [
+     {
+      "state": "none"
+     },
+     {
+      "state": "none"
+     },
+     {
+      "state": "none"
+     },
+     {
+      "state": "none"
+     },
+     {
+      "state": "none"
+     },
+     {
+      "state": "none"
+     },
+     {
+      "state": "none"
+     },
+     {
+      "state": "none"
+     },
+     {
+      "state": "none"
+     },
+     {
+      "state": "none"
+     },
+     {
+      "state": "none"
+     },
+     {
+      "state": "none"
+     },
+     {
+      "state": "none"
+     },
+     {
+      "state": "none"
+     },
+     {
+      "state": "none"
+     },
+     {
+      "state": "none"
+     },
+     {
+      "batch_num": 1,
+      "dropped": false,
+      "has_entry": true,
+      "new_batch": true,
+      "price": 50,
+      "sold": 2,
+      "state": "price"
+     },
+     {
+      "batch_num": 1,
+      "dropped": true,
+      "has_entry": true,
+      "new_batch": false,
+      "price": 25,
+      "sold": 1,
+      "state": "price"
+     },
+     {
+      "state": "none"
+     },
+     {
+      "state": "none"
+     },
+     {
+      "state": "none"
+     },
+     {
+      "state": "none"
+     },
+     {
+      "state": "none"
+     },
+     {
+      "state": "none"
+     },
+     {
+      "state": "none"
+     },
+     {
+      "state": "none"
+     },
+     {
+      "state": "none"
+     },
+     {
+      "state": "none"
+     },
+     {
+      "state": "none"
+     },
+     {
+      "state": "none"
+     }
+    ],
+    "initial_inventory": 3,
+    "item_id": 7,
+    "name": "<img src=x onerror=alert(1)>",
+    "next_batch": null,
+    "next_price": null,
+    "next_reason": "Sold out",
+    "old_price": null,
+    "price": null,
+    "shifted": false,
+    "sold": 3,
+    "start_date": "2026-11-16",
+    "status": "Sold out",
+    "stock_left": 0,
+    "suggested_price": 0.0
+   },
+   {
+    "arrival_date": "2026-11-12",
+    "arrival_price": 75,
+    "batch_count": 1,
+    "batch_id": 7,
+    "batch_num": 1,
+    "can_delete_newest": false,
+    "cells": [
+     {
+      "state": "none"
+     },
+     {
+      "state": "none"
+     },
+     {
+      "state": "none"
+     },
+     {
+      "state": "none"
+     },
+     {
+      "state": "none"
+     },
+     {
+      "state": "none"
+     },
+     {
+      "state": "none"
+     },
+     {
+      "state": "none"
+     },
+     {
+      "state": "none"
+     },
+     {
+      "state": "none"
+     },
+     {
+      "state": "none"
+     },
+     {
+      "state": "none"
+     },
+     {
+      "state": "none"
+     },
+     {
+      "batch_num": 1,
+      "dropped": false,
+      "has_entry": true,
+      "new_batch": true,
+      "price": 75,
+      "sold": 2,
+      "state": "price"
+     },
+     {
+      "batch_num": 1,
+      "dropped": false,
+      "has_entry": false,
+      "new_batch": false,
+      "price": 75,
+      "sold": 0,
+      "state": "price"
+     },
+     {
+      "batch_num": 1,
+      "dropped": false,
+      "has_entry": true,
+      "new_batch": false,
+      "price": 75,
+      "sold": 0,
+      "state": "price"
+     },
+     {
+      "batch_num": 1,
+      "dropped": true,
+      "has_entry": true,
+      "new_batch": false,
+      "price": 50,
+      "sold": 1,
+      "state": "price"
+     },
+     {
+      "batch_num": 1,
+      "dropped": false,
+      "has_entry": true,
+      "new_batch": false,
+      "price": 50,
+      "sold": 0,
+      "state": "price"
+     },
+     {
+      "batch_num": 1,
+      "dropped": false,
+      "has_entry": true,
+      "new_batch": false,
+      "price": 50,
+      "sold": 2,
+      "state": "price"
+     },
+     {
+      "batch_num": 1,
+      "dropped": true,
+      "has_entry": true,
+      "new_batch": false,
+      "price": 25,
+      "sold": 0,
+      "state": "price"
+     },
+     {
+      "batch_num": 1,
+      "dropped": false,
+      "has_entry": true,
+      "new_batch": false,
+      "price": 25,
+      "sold": 1,
+      "state": "price"
+     },
+     {
+      "batch_num": 1,
+      "dropped": true,
+      "has_entry": true,
+      "new_batch": false,
+      "price": 10,
+      "sold": 2,
+      "state": "price"
+     },
+     {
+      "state": "none"
+     },
+     {
+      "state": "none"
+     },
+     {
+      "state": "none"
+     },
+     {
+      "state": "none"
+     },
+     {
+      "state": "none"
+     },
+     {
+      "state": "none"
+     },
+     {
+      "state": "none"
+     },
+     {
+      "state": "none"
+     }
+    ],
+    "initial_inventory": 8,
+    "item_id": 6,
+    "name": "=1+1",
+    "next_batch": null,
+    "next_price": null,
+    "next_reason": "Sold out",
+    "old_price": null,
+    "price": null,
+    "shifted": false,
+    "sold": 8,
+    "start_date": "2026-11-12",
+    "status": "Sold out",
+    "stock_left": 0,
+    "suggested_price": 0.0
+   },
+   {
+    "arrival_date": "2026-11-10",
+    "arrival_price": 450,
+    "batch_count": 2,
+    "batch_id": 6,
+    "batch_num": 2,
+    "can_delete_newest": false,
+    "cells": [
+     {
+      "state": "none"
+     },
+     {
+      "state": "none"
+     },
+     {
+      "state": "none"
+     },
+     {
+      "state": "none"
+     },
+     {
+      "state": "none"
+     },
+     {
+      "batch_num": 1,
+      "dropped": false,
+      "has_entry": true,
+      "new_batch": true,
+      "price": 500,
+      "sold": 2,
+      "state": "price"
+     },
+     {
+      "batch_num": 1,
+      "dropped": true,
+      "has_entry": true,
+      "new_batch": false,
+      "price": 475,
+      "sold": 2,
+      "state": "price"
+     },
+     {
+      "batch_num": 1,
+      "dropped": true,
+      "has_entry": true,
+      "new_batch": false,
+      "price": 450,
+      "sold": 1,
+      "state": "price"
+     },
+     {
+      "state": "none"
+     },
+     {
+      "state": "none"
+     },
+     {
+      "state": "none"
+     },
+     {
+      "batch_num": 2,
+      "dropped": false,
+      "has_entry": true,
+      "new_batch": true,
+      "price": 450,
+      "sold": 2,
+      "state": "price"
+     },
+     {
+      "batch_num": 2,
+      "dropped": true,
+      "has_entry": true,
+      "new_batch": false,
+      "price": 425,
+      "sold": 2,
+      "state": "price"
+     },
+     {
+      "batch_num": 2,
+      "dropped": true,
+      "has_entry": true,
+      "new_batch": false,
+      "price": 400,
+      "sold": 2,
+      "state": "price"
+     },
+     {
+      "state": "none"
+     },
+     {
+      "state": "none"
+     },
+     {
+      "state": "none"
+     },
+     {
+      "state": "none"
+     },
+     {
+      "state": "none"
+     },
+     {
+      "state": "none"
+     },
+     {
+      "state": "none"
+     },
+     {
+      "state": "none"
+     },
+     {
+      "state": "none"
+     },
+     {
+      "state": "none"
+     },
+     {
+      "state": "none"
+     },
+     {
+      "state": "none"
+     },
+     {
+      "state": "none"
+     },
+     {
+      "state": "none"
+     },
+     {
+      "state": "none"
+     },
+     {
+      "state": "none"
+     }
+    ],
+    "initial_inventory": 6,
+    "item_id": 3,
+    "name": "Denim jacket",
+    "next_batch": null,
+    "next_price": null,
+    "next_reason": "Sold out",
+    "old_price": null,
+    "price": null,
+    "shifted": false,
+    "sold": 6,
+    "start_date": "2026-11-10",
+    "status": "Sold out",
+    "stock_left": 0,
+    "suggested_price": 0.0
+   },
+   {
+    "arrival_date": "2026-11-02",
+    "arrival_price": 300,
+    "batch_count": 1,
+    "batch_id": 2,
+    "batch_num": 1,
+    "can_delete_newest": false,
+    "cells": [
+     {
+      "state": "none"
+     },
+     {
+      "state": "none"
+     },
+     {
+      "state": "none"
+     },
+     {
+      "state": "none"
+     },
+     {
+      "batch_num": 1,
+      "dropped": false,
+      "has_entry": true,
+      "new_batch": true,
+      "price": 300,
+      "sold": 2,
+      "state": "price"
+     },
+     {
+      "batch_num": 1,
+      "dropped": true,
+      "has_entry": true,
+      "new_batch": false,
+      "price": 275,
+      "sold": 0,
+      "state": "price"
+     },
+     {
+      "batch_num": 1,
+      "dropped": false,
+      "has_entry": true,
+      "new_batch": false,
+      "price": 275,
+      "sold": 2,
+      "state": "price"
+     },
+     {
+      "batch_num": 1,
+      "dropped": true,
+      "has_entry": true,
+      "new_batch": false,
+      "price": 250,
+      "sold": 2,
+      "state": "price"
+     },
+     {
+      "batch_num": 1,
+      "dropped": true,
+      "has_entry": true,
+      "new_batch": false,
+      "price": 225,
+      "sold": 2,
+      "state": "price"
+     },
+     {
+      "batch_num": 1,
+      "dropped": true,
+      "has_entry": true,
+      "new_batch": false,
+      "price": 200,
+      "sold": 1,
+      "state": "price"
+     },
+     {
+      "batch_num": 1,
+      "dropped": true,
+      "has_entry": true,
+      "new_batch": false,
+      "price": 175,
+      "sold": 0,
+      "state": "price"
+     },
+     {
+      "batch_num": 1,
+      "dropped": false,
+      "has_entry": true,
+      "new_batch": false,
+      "price": 175,
+      "sold": 0,
+      "state": "price"
+     },
+     {
+      "batch_num": 1,
+      "dropped": false,
+      "has_entry": true,
+      "new_batch": false,
+      "price": 175,
+      "sold": 1,
+      "state": "price"
+     },
+     {
+      "batch_num": 1,
+      "dropped": true,
+      "has_entry": true,
+      "new_batch": false,
+      "price": 150,
+      "sold": 2,
+      "state": "price"
+     },
+     {
+      "batch_num": 1,
+      "dropped": true,
+      "has_entry": false,
+      "new_batch": false,
+      "price": 125,
+      "sold": 0,
+      "state": "price"
+     },
+     {
+      "batch_num": 1,
+      "dropped": false,
+      "has_entry": true,
+      "new_batch": false,
+      "price": 125,
+      "sold": 1,
+      "state": "price"
+     },
+     {
+      "batch_num": 1,
+      "dropped": false,
+      "has_entry": true,
+      "new_batch": false,
+      "price": 125,
+      "sold": 2,
+      "state": "price"
+     },
+     {
+      "batch_num": 1,
+      "dropped": true,
+      "has_entry": true,
+      "new_batch": false,
+      "price": 100,
+      "sold": 1,
+      "state": "price"
+     },
+     {
+      "batch_num": 1,
+      "dropped": true,
+      "has_entry": true,
+      "new_batch": false,
+      "price": 75,
+      "sold": 0,
+      "state": "price"
+     },
+     {
+      "batch_num": 1,
+      "dropped": false,
+      "has_entry": true,
+      "new_batch": false,
+      "price": 75,
+      "sold": 1,
+      "state": "price"
+     },
+     {
+      "batch_num": 1,
+      "dropped": true,
+      "has_entry": true,
+      "new_batch": false,
+      "price": 50,
+      "sold": 2,
+      "state": "price"
+     },
+     {
+      "batch_num": 1,
+      "dropped": true,
+      "has_entry": true,
+      "new_batch": false,
+      "price": 25,
+      "sold": 0,
+      "state": "price"
+     },
+     {
+      "batch_num": 1,
+      "dropped": false,
+      "has_entry": true,
+      "new_batch": false,
+      "price": 25,
+      "sold": 1,
+      "state": "price"
+     },
+     {
+      "state": "none"
+     },
+     {
+      "state": "none"
+     },
+     {
+      "state": "none"
+     },
+     {
+      "state": "none"
+     },
+     {
+      "state": "none"
+     },
+     {
+      "state": "none"
+     },
+     {
+      "state": "none"
+     }
+    ],
+    "initial_inventory": 20,
+    "item_id": 2,
+    "name": "Floral dress",
+    "next_batch": null,
+    "next_price": null,
+    "next_reason": "Sold out",
+    "old_price": null,
+    "price": null,
+    "shifted": false,
+    "sold": 20,
+    "start_date": "2026-11-02",
+    "status": "Sold out",
+    "stock_left": 0,
+    "suggested_price": 0.0
+   },
+   {
+    "arrival_date": "2026-11-09",
+    "arrival_price": 200,
+    "batch_count": 1,
+    "batch_id": 5,
+    "batch_num": 1,
+    "can_delete_newest": false,
+    "cells": [
+     {
+      "state": "none"
+     },
+     {
+      "state": "none"
+     },
+     {
+      "state": "none"
+     },
+     {
+      "state": "none"
+     },
+     {
+      "state": "none"
+     },
+     {
+      "state": "none"
+     },
+     {
+      "state": "none"
+     },
+     {
+      "state": "none"
+     },
+     {
+      "state": "none"
+     },
+     {
+      "state": "none"
+     },
+     {
+      "batch_num": 1,
+      "dropped": false,
+      "has_entry": true,
+      "new_batch": true,
+      "price": 200,
+      "sold": 2,
+      "state": "price"
+     },
+     {
+      "batch_num": 1,
+      "dropped": true,
+      "has_entry": true,
+      "new_batch": false,
+      "price": 175,
+      "sold": 0,
+      "state": "price"
+     },
+     {
+      "batch_num": 1,
+      "dropped": false,
+      "has_entry": true,
+      "new_batch": false,
+      "price": 175,
+      "sold": 1,
+      "state": "price"
+     },
+     {
+      "batch_num": 1,
+      "dropped": true,
+      "has_entry": true,
+      "new_batch": false,
+      "price": 150,
+      "sold": 2,
+      "state": "price"
+     },
+     {
+      "batch_num": 1,
+      "dropped": true,
+      "has_entry": false,
+      "new_batch": false,
+      "price": 125,
+      "sold": 0,
+      "state": "price"
+     },
+     {
+      "batch_num": 1,
+      "dropped": false,
+      "has_entry": true,
+      "new_batch": false,
+      "price": 125,
+      "sold": 0,
+      "state": "price"
+     },
+     {
+      "batch_num": 1,
+      "dropped": false,
+      "has_entry": true,
+      "new_batch": false,
+      "price": 125,
+      "sold": 1,
+      "state": "price"
+     },
+     {
+      "batch_num": 1,
+      "dropped": true,
+      "has_entry": true,
+      "new_batch": false,
+      "price": 100,
+      "sold": 0,
+      "state": "price"
+     },
+     {
+      "batch_num": 1,
+      "dropped": false,
+      "has_entry": true,
+      "new_batch": false,
+      "price": 100,
+      "sold": 2,
+      "state": "price"
+     },
+     {
+      "batch_num": 1,
+      "dropped": true,
+      "has_entry": true,
+      "new_batch": false,
+      "price": 75,
+      "sold": 0,
+      "state": "price"
+     },
+     {
+      "batch_num": 1,
+      "dropped": false,
+      "has_entry": true,
+      "new_batch": false,
+      "price": 75,
+      "sold": 1,
+      "state": "price"
+     },
+     {
+      "batch_num": 1,
+      "dropped": true,
+      "has_entry": true,
+      "new_batch": false,
+      "price": 50,
+      "sold": 2,
+      "state": "price"
+     },
+     {
+      "batch_num": 1,
+      "dropped": true,
+      "has_entry": true,
+      "new_batch": false,
+      "price": 25,
+      "sold": 0,
+      "state": "price"
+     },
+     {
+      "batch_num": 1,
+      "dropped": false,
+      "has_entry": false,
+      "new_batch": false,
+      "price": 25,
+      "sold": 0,
+      "state": "price"
+     },
+     {
+      "batch_num": 1,
+      "dropped": true,
+      "has_entry": true,
+      "new_batch": false,
+      "price": 10,
+      "sold": 1,
+      "state": "price"
+     },
+     {
+      "state": "none"
+     },
+     {
+      "state": "none"
+     },
+     {
+      "state": "none"
+     },
+     {
+      "state": "none"
+     },
+     {
+      "state": "none"
+     }
+    ],
+    "initial_inventory": 12,
+    "item_id": 5,
+    "name": "Scarf",
+    "next_batch": null,
+    "next_price": null,
+    "next_reason": "Sold out",
+    "old_price": null,
+    "price": null,
+    "shifted": false,
+    "sold": 12,
+    "start_date": "2026-11-09",
+    "status": "Sold out",
+    "stock_left": 0,
+    "suggested_price": 0.0
+   },
+   {
+    "arrival_date": "2026-11-04",
+    "arrival_price": 100,
+    "batch_count": 2,
+    "batch_id": 4,
+    "batch_num": 1,
+    "can_delete_newest": true,
+    "cells": [
+     {
+      "state": "none"
+     },
+     {
+      "state": "none"
+     },
+     {
+      "state": "none"
+     },
+     {
+      "state": "none"
+     },
+     {
+      "state": "none"
+     },
+     {
+      "state": "none"
+     },
+     {
+      "batch_num": 1,
+      "dropped": false,
+      "has_entry": true,
+      "new_batch": true,
+      "price": 100,
+      "sold": 0,
+      "state": "price"
+     },
+     {
+      "batch_num": 1,
+      "dropped": false,
+      "has_entry": true,
+      "new_batch": false,
+      "price": 100,
+      "sold": 0,
+      "state": "price"
+     },
+     {
+      "batch_num": 1,
+      "dropped": false,
+      "has_entry": true,
+      "new_batch": false,
+      "price": 100,
+      "sold": 2,
+      "state": "price"
+     },
+     {
+      "batch_num": 1,
+      "dropped": true,
+      "has_entry": true,
+      "new_batch": false,
+      "price": 75,
+      "sold": 1,
+      "state": "price"
+     },
+     {
+      "batch_num": 1,
+      "dropped": false,
+      "has_entry": true,
+      "new_batch": false,
+      "price": 75,
+      "sold": 0,
+      "state": "price"
+     },
+     {
+      "batch_num": 1,
+      "dropped": false,
+      "has_entry": true,
+      "new_batch": false,
+      "price": 75,
+      "sold": 1,
+      "state": "price"
+     },
+     {
+      "batch_num": 1,
+      "dropped": true,
+      "has_entry": true,
+      "new_batch": false,
+      "price": 50,
+      "sold": 2,
+      "state": "price"
+     },
+     {
+      "batch_num": 1,
+      "dropped": false,
+      "has_entry": true,
+      "new_batch": false,
+      "price": 50,
+      "sold": 0,
+      "state": "price"
+     },
+     {
+      "batch_num": 1,
+      "dropped": false,
+      "has_entry": false,
+      "new_batch": false,
+      "price": 50,
+      "sold": 0,
+      "state": "price"
+     },
+     {
+      "batch_num": 1,
+      "dropped": true,
+      "has_entry": true,
+      "new_batch": false,
+      "price": 25,
+      "sold": 1,
+      "state": "price"
+     },
+     {
+      "batch_num": 1,
+      "dropped": false,
+      "has_entry": true,
+      "new_batch": false,
+      "price": 25,
+      "sold": 2,
+      "state": "price"
+     },
+     {
+      "batch_num": 1,
+      "dropped": true,
+      "has_entry": true,
+      "new_batch": false,
+      "price": 10,
+      "sold": 1,
+      "state": "price"
+     },
+     {
+      "batch_num": 1,
+      "dropped": false,
+      "has_entry": true,
+      "new_batch": false,
+      "price": 10,
+      "sold": 0,
+      "state": "price"
+     },
+     {
+      "batch_num": 1,
+      "dropped": false,
+      "has_entry": true,
+      "new_batch": false,
+      "price": 10,
+      "sold": 1,
+      "state": "price"
+     },
+     {
+      "batch_num": 1,
+      "dropped": false,
+      "has_entry": true,
+      "new_batch": false,
+      "price": 10,
+      "sold": 2,
+      "state": "price"
+     },
+     {
+      "batch_num": 1,
+      "dropped": false,
+      "has_entry": true,
+      "new_batch": false,
+      "price": 10,
+      "sold": 0,
+      "state": "price"
+     },
+     {
+      "batch_num": 1,
+      "dropped": false,
+      "has_entry": true,
+      "new_batch": false,
+      "price": 10,
+      "sold": 1,
+      "state": "price"
+     },
+     {
+      "batch_num": 1,
+      "dropped": false,
+      "has_entry": false,
+      "new_batch": false,
+      "price": 10,
+      "sold": 0,
+      "state": "price"
+     },
+     {
+      "batch_num": 1,
+      "dropped": false,
+      "has_entry": true,
+      "new_batch": false,
+      "price": 10,
+      "sold": 0,
+      "state": "price"
+     },
+     {
+      "batch_num": 1,
+      "dropped": false,
+      "has_entry": true,
+      "new_batch": false,
+      "price": 10,
+      "sold": 2,
+      "state": "price"
+     },
+     {
+      "batch_num": 1,
+      "dropped": false,
+      "has_entry": true,
+      "new_batch": false,
+      "price": 10,
+      "sold": 0,
+      "state": "price"
+     },
+     {
+      "batch_num": 1,
+      "dropped": false,
+      "has_entry": true,
+      "new_batch": false,
+      "price": 10,
+      "sold": 1,
+      "state": "price"
+     },
+     {
+      "batch_num": 1,
+      "dropped": false,
+      "has_entry": true,
+      "new_batch": false,
+      "price": 10,
+      "sold": 2,
+      "state": "price"
+     },
+     {
+      "batch_num": 1,
+      "dropped": false,
+      "has_entry": false,
+      "new_batch": false,
+      "price": 10,
+      "sold": 0,
+      "state": "price"
+     }
+    ],
+    "initial_inventory": 30,
+    "item_id": 4,
+    "name": "Tee",
+    "next_batch": {
+     "arrival_price": 125,
+     "batch_num": 2,
+     "initial_inventory": 10,
+     "start_date": "2026-12-02",
+     "tentative": true
+    },
+    "next_price": 10,
+    "next_reason": "At floor",
+    "old_price": null,
+    "price": 10,
+    "shifted": false,
+    "sold": 19,
+    "start_date": "2026-11-04",
+    "status": "",
+    "stock_left": 11,
+    "suggested_price": 36.67
+   }
+  ],
+  "today": "2026-12-01"
+ },
+ "get_daily": {
+  "2026-11-06": {
+   "closed": false,
+   "date": "2026-11-06",
+   "is_future": false,
+   "is_today": false,
+   "rows": [
+    {
+     "arrival_date": "2026-11-02",
+     "arrival_price": 300,
+     "batch_count": 1,
+     "batch_id": 2,
+     "batch_num": 1,
+     "days_at_price": 1,
+     "has_entry": true,
+     "initial_inventory": 20,
+     "item_id": 2,
+     "max_pieces": 2,
+     "name": "Floral dress",
+     "old_price": 250,
+     "pieces_sold": 2,
+     "price": 225,
+     "sold_before": 6,
+     "start_date": "2026-11-02",
+     "status": "Marked down",
+     "stock_left": 12,
+     "stock_open": 14
+    },
+    {
+     "arrival_date": "2026-11-04",
+     "arrival_price": 100,
+     "batch_count": 2,
+     "batch_id": 4,
+     "batch_num": 1,
+     "days_at_price": 3,
+     "has_entry": true,
+     "initial_inventory": 30,
+     "item_id": 4,
+     "max_pieces": 13,
+     "name": "Tee",
+     "old_price": null,
+     "pieces_sold": 2,
+     "price": 100,
+     "sold_before": 0,
+     "start_date": "2026-11-04",
+     "status": "",
+     "stock_left": 28,
+     "stock_open": 30
+    }
+   ],
+   "today": "2026-12-01",
+   "unentered": [
+    "2026-11-24",
+    "2026-11-13"
+   ],
+   "unentered_older": 0
+  },
+  "2026-11-13": {
+   "closed": false,
+   "date": "2026-11-13",
+   "is_future": false,
+   "is_today": false,
+   "rows": [
+    {
+     "arrival_date": "2026-11-02",
+     "arrival_price": 300,
+     "batch_count": 1,
+     "batch_id": 2,
+     "batch_num": 1,
+     "days_at_price": 1,
+     "has_entry": false,
+     "initial_inventory": 20,
+     "item_id": 2,
+     "max_pieces": 0,
+     "name": "Floral dress",
+     "old_price": 150,
+     "pieces_sold": null,
+     "price": 125,
+     "sold_before": 12,
+     "start_date": "2026-11-02",
+     "status": "Marked down",
+     "stock_left": 8,
+     "stock_open": 8
+    },
+    {
+     "arrival_date": "2026-11-04",
+     "arrival_price": 100,
+     "batch_count": 2,
+     "batch_id": 4,
+     "batch_num": 1,
+     "days_at_price": 3,
+     "has_entry": false,
+     "initial_inventory": 30,
+     "item_id": 4,
+     "max_pieces": 11,
+     "name": "Tee",
+     "old_price": null,
+     "pieces_sold": null,
+     "price": 50,
+     "sold_before": 6,
+     "start_date": "2026-11-04",
+     "status": "",
+     "stock_left": 24,
+     "stock_open": 24
+    },
+    {
+     "arrival_date": "2026-11-09",
+     "arrival_price": 200,
+     "batch_count": 1,
+     "batch_id": 5,
+     "batch_num": 1,
+     "days_at_price": 1,
+     "has_entry": false,
+     "initial_inventory": 12,
+     "item_id": 5,
+     "max_pieces": 0,
+     "name": "Scarf",
+     "old_price": 150,
+     "pieces_sold": null,
+     "price": 125,
+     "sold_before": 5,
+     "start_date": "2026-11-09",
+     "status": "Marked down",
+     "stock_left": 7,
+     "stock_open": 7
+    },
+    {
+     "arrival_date": "2026-11-12",
+     "arrival_price": 75,
+     "batch_count": 1,
+     "batch_id": 7,
+     "batch_num": 1,
+     "days_at_price": 2,
+     "has_entry": false,
+     "initial_inventory": 8,
+     "item_id": 6,
+     "max_pieces": 0,
+     "name": "=1+1",
+     "old_price": null,
+     "pieces_sold": null,
+     "price": 75,
+     "sold_before": 2,
+     "start_date": "2026-11-12",
+     "status": "",
+     "stock_left": 6,
+     "stock_open": 6
+    }
+   ],
+   "today": "2026-12-01",
+   "unentered": [
+    "2026-11-24",
+    "2026-11-13"
+   ],
+   "unentered_older": 0
+  },
+  "2026-11-30": {
+   "closed": false,
+   "date": "2026-11-30",
+   "is_future": false,
+   "is_today": false,
+   "rows": [
+    {
+     "arrival_date": "2026-11-04",
+     "arrival_price": 100,
+     "batch_count": 2,
+     "batch_id": 4,
+     "batch_num": 1,
+     "days_at_price": 12,
+     "has_entry": true,
+     "initial_inventory": 30,
+     "item_id": 4,
+     "max_pieces": 13,
+     "name": "Tee",
+     "old_price": null,
+     "pieces_sold": 2,
+     "price": 10,
+     "sold_before": 17,
+     "start_date": "2026-11-04",
+     "status": "",
+     "stock_left": 11,
+     "stock_open": 13
+    }
+   ],
+   "today": "2026-12-01",
+   "unentered": [
+    "2026-11-24",
+    "2026-11-13"
+   ],
+   "unentered_older": 0
+  },
+  "2026-12-01": {
+   "closed": false,
+   "date": "2026-12-01",
+   "is_future": false,
+   "is_today": true,
+   "rows": [
+    {
+     "arrival_date": "2026-11-04",
+     "arrival_price": 100,
+     "batch_count": 2,
+     "batch_id": 4,
+     "batch_num": 1,
+     "days_at_price": 13,
+     "has_entry": false,
+     "initial_inventory": 30,
+     "item_id": 4,
+     "max_pieces": 11,
+     "name": "Tee",
+     "old_price": null,
+     "pieces_sold": null,
+     "price": 10,
+     "sold_before": 19,
+     "start_date": "2026-11-04",
+     "status": "",
+     "stock_left": 11,
+     "stock_open": 11
+    }
+   ],
+   "today": "2026-12-01",
+   "unentered": [
+    "2026-11-24",
+    "2026-11-13"
+   ],
+   "unentered_older": 0
+  }
+ },
+ "get_forecast": {
+  "days": [
+   "2026-12-01",
+   "2026-12-02",
+   "2026-12-03",
+   "2026-12-04",
+   "2026-12-05",
+   "2026-12-07",
+   "2026-12-08",
+   "2026-12-09",
+   "2026-12-10",
+   "2026-12-11",
+   "2026-12-12",
+   "2026-12-14",
+   "2026-12-15",
+   "2026-12-16",
+   "2026-12-17",
+   "2026-12-18"
+  ],
+  "end_date": "2026-12-18",
+  "price_date": "2026-12-01",
+  "rows": [
+   {
+    "arrival_date": "2026-11-16",
+    "arrival_price": 50,
+    "batch_count": 1,
+    "batch_id": 8,
+    "batch_num": 1,
+    "can_delete_newest": false,
+    "cells": [
+     {
+      "state": "sold_out"
+     },
+     {
+      "state": "sold_out"
+     },
+     {
+      "state": "sold_out"
+     },
+     {
+      "state": "sold_out"
+     },
+     {
+      "state": "sold_out"
+     },
+     {
+      "state": "sold_out"
+     },
+     {
+      "state": "sold_out"
+     },
+     {
+      "state": "sold_out"
+     },
+     {
+      "state": "sold_out"
+     },
+     {
+      "state": "sold_out"
+     },
+     {
+      "state": "sold_out"
+     },
+     {
+      "state": "sold_out"
+     },
+     {
+      "state": "sold_out"
+     },
+     {
+      "state": "sold_out"
+     },
+     {
+      "state": "sold_out"
+     },
+     {
+      "state": "sold_out"
+     }
+    ],
+    "initial_inventory": 3,
+    "item_id": 7,
+    "name": "<img src=x onerror=alert(1)>",
+    "next_batch": null,
+    "next_price": null,
+    "next_reason": "Sold out",
+    "old_price": null,
+    "price": null,
+    "shifted": false,
+    "sold": 3,
+    "start_date": "2026-11-16",
+    "status": "Sold out",
+    "stock_left": 0,
+    "suggested_price": 0.0
+   },
+   {
+    "arrival_date": "2026-11-12",
+    "arrival_price": 75,
+    "batch_count": 1,
+    "batch_id": 7,
+    "batch_num": 1,
+    "can_delete_newest": false,
+    "cells": [
+     {
+      "state": "sold_out"
+     },
+     {
+      "state": "sold_out"
+     },
+     {
+      "state": "sold_out"
+     },
+     {
+      "state": "sold_out"
+     },
+     {
+      "state": "sold_out"
+     },
+     {
+      "state": "sold_out"
+     },
+     {
+      "state": "sold_out"
+     },
+     {
+      "state": "sold_out"
+     },
+     {
+      "state": "sold_out"
+     },
+     {
+      "state": "sold_out"
+     },
+     {
+      "state": "sold_out"
+     },
+     {
+      "state": "sold_out"
+     },
+     {
+      "state": "sold_out"
+     },
+     {
+      "state": "sold_out"
+     },
+     {
+      "state": "sold_out"
+     },
+     {
+      "state": "sold_out"
+     }
+    ],
+    "initial_inventory": 8,
+    "item_id": 6,
+    "name": "=1+1",
+    "next_batch": null,
+    "next_price": null,
+    "next_reason": "Sold out",
+    "old_price": null,
+    "price": null,
+    "shifted": false,
+    "sold": 8,
+    "start_date": "2026-11-12",
+    "status": "Sold out",
+    "stock_left": 0,
+    "suggested_price": 0.0
+   },
+   {
+    "arrival_date": "2026-11-10",
+    "arrival_price": 450,
+    "batch_count": 2,
+    "batch_id": 6,
+    "batch_num": 2,
+    "can_delete_newest": false,
+    "cells": [
+     {
+      "state": "sold_out"
+     },
+     {
+      "state": "sold_out"
+     },
+     {
+      "state": "sold_out"
+     },
+     {
+      "state": "sold_out"
+     },
+     {
+      "state": "sold_out"
+     },
+     {
+      "state": "sold_out"
+     },
+     {
+      "state": "sold_out"
+     },
+     {
+      "state": "sold_out"
+     },
+     {
+      "state": "sold_out"
+     },
+     {
+      "state": "sold_out"
+     },
+     {
+      "state": "sold_out"
+     },
+     {
+      "state": "sold_out"
+     },
+     {
+      "state": "sold_out"
+     },
+     {
+      "state": "sold_out"
+     },
+     {
+      "state": "sold_out"
+     },
+     {
+      "state": "sold_out"
+     }
+    ],
+    "initial_inventory": 6,
+    "item_id": 3,
+    "name": "Denim jacket",
+    "next_batch": null,
+    "next_price": null,
+    "next_reason": "Sold out",
+    "old_price": null,
+    "price": null,
+    "shifted": false,
+    "sold": 6,
+    "start_date": "2026-11-10",
+    "status": "Sold out",
+    "stock_left": 0,
+    "suggested_price": 0.0
+   },
+   {
+    "arrival_date": "2026-11-02",
+    "arrival_price": 300,
+    "batch_count": 1,
+    "batch_id": 2,
+    "batch_num": 1,
+    "can_delete_newest": false,
+    "cells": [
+     {
+      "state": "sold_out"
+     },
+     {
+      "state": "sold_out"
+     },
+     {
+      "state": "sold_out"
+     },
+     {
+      "state": "sold_out"
+     },
+     {
+      "state": "sold_out"
+     },
+     {
+      "state": "sold_out"
+     },
+     {
+      "state": "sold_out"
+     },
+     {
+      "state": "sold_out"
+     },
+     {
+      "state": "sold_out"
+     },
+     {
+      "state": "sold_out"
+     },
+     {
+      "state": "sold_out"
+     },
+     {
+      "state": "sold_out"
+     },
+     {
+      "state": "sold_out"
+     },
+     {
+      "state": "sold_out"
+     },
+     {
+      "state": "sold_out"
+     },
+     {
+      "state": "sold_out"
+     }
+    ],
+    "initial_inventory": 20,
+    "item_id": 2,
+    "name": "Floral dress",
+    "next_batch": null,
+    "next_price": null,
+    "next_reason": "Sold out",
+    "old_price": null,
+    "price": null,
+    "shifted": false,
+    "sold": 20,
+    "start_date": "2026-11-02",
+    "status": "Sold out",
+    "stock_left": 0,
+    "suggested_price": 0.0
+   },
+   {
+    "arrival_date": "2026-11-09",
+    "arrival_price": 200,
+    "batch_count": 1,
+    "batch_id": 5,
+    "batch_num": 1,
+    "can_delete_newest": false,
+    "cells": [
+     {
+      "state": "sold_out"
+     },
+     {
+      "state": "sold_out"
+     },
+     {
+      "state": "sold_out"
+     },
+     {
+      "state": "sold_out"
+     },
+     {
+      "state": "sold_out"
+     },
+     {
+      "state": "sold_out"
+     },
+     {
+      "state": "sold_out"
+     },
+     {
+      "state": "sold_out"
+     },
+     {
+      "state": "sold_out"
+     },
+     {
+      "state": "sold_out"
+     },
+     {
+      "state": "sold_out"
+     },
+     {
+      "state": "sold_out"
+     },
+     {
+      "state": "sold_out"
+     },
+     {
+      "state": "sold_out"
+     },
+     {
+      "state": "sold_out"
+     },
+     {
+      "state": "sold_out"
+     }
+    ],
+    "initial_inventory": 12,
+    "item_id": 5,
+    "name": "Scarf",
+    "next_batch": null,
+    "next_price": null,
+    "next_reason": "Sold out",
+    "old_price": null,
+    "price": null,
+    "shifted": false,
+    "sold": 12,
+    "start_date": "2026-11-09",
+    "status": "Sold out",
+    "stock_left": 0,
+    "suggested_price": 0.0
+   },
+   {
+    "arrival_date": "2026-11-04",
+    "arrival_price": 100,
+    "batch_count": 2,
+    "batch_id": 4,
+    "batch_num": 1,
+    "can_delete_newest": true,
+    "cells": [
+     {
+      "batch_num": 1,
+      "dropped": false,
+      "label": null,
+      "old_price": null,
+      "price": 10,
+      "projected": true,
+      "reason": null,
+      "state": "price",
+      "tentative": false
+     },
+     {
+      "batch_num": 2,
+      "dropped": false,
+      "label": "New batch ~",
+      "old_price": null,
+      "price": 125,
+      "projected": true,
+      "reason": null,
+      "state": "price",
+      "tentative": true
+     },
+     {
+      "batch_num": 2,
+      "dropped": false,
+      "label": null,
+      "old_price": null,
+      "price": 125,
+      "projected": true,
+      "reason": null,
+      "state": "price",
+      "tentative": true
+     },
+     {
+      "batch_num": 2,
+      "dropped": false,
+      "label": null,
+      "old_price": null,
+      "price": 125,
+      "projected": true,
+      "reason": null,
+      "state": "price",
+      "tentative": true
+     },
+     {
+      "batch_num": 2,
+      "dropped": true,
+      "label": null,
+      "old_price": 125,
+      "price": 100,
+      "projected": true,
+      "reason": "3 days at this price",
+      "state": "price",
+      "tentative": true
+     },
+     {
+      "batch_num": 2,
+      "dropped": false,
+      "label": null,
+      "old_price": null,
+      "price": 100,
+      "projected": true,
+      "reason": null,
+      "state": "price",
+      "tentative": true
+     },
+     {
+      "batch_num": 2,
+      "dropped": false,
+      "label": null,
+      "old_price": null,
+      "price": 100,
+      "projected": true,
+      "reason": null,
+      "state": "price",
+      "tentative": true
+     },
+     {
+      "batch_num": 2,
+      "dropped": true,
+      "label": null,
+      "old_price": 100,
+      "price": 75,
+      "projected": true,
+      "reason": "3 days at this price",
+      "state": "price",
+      "tentative": true
+     },
+     {
+      "batch_num": 2,
+      "dropped": false,
+      "label": null,
+      "old_price": null,
+      "price": 75,
+      "projected": true,
+      "reason": null,
+      "state": "price",
+      "tentative": true
+     },
+     {
+      "batch_num": 2,
+      "dropped": false,
+      "label": null,
+      "old_price": null,
+      "price": 75,
+      "projected": true,
+      "reason": null,
+      "state": "price",
+      "tentative": true
+     },
+     {
+      "batch_num": 2,
+      "dropped": true,
+      "label": null,
+      "old_price": 75,
+      "price": 50,
+      "projected": true,
+      "reason": "3 days at this price",
+      "state": "price",
+      "tentative": true
+     },
+     {
+      "batch_num": 2,
+      "dropped": false,
+      "label": null,
+      "old_price": null,
+      "price": 50,
+      "projected": true,
+      "reason": null,
+      "state": "price",
+      "tentative": true
+     },
+     {
+      "batch_num": 2,
+      "dropped": false,
+      "label": null,
+      "old_price": null,
+      "price": 50,
+      "projected": true,
+      "reason": null,
+      "state": "price",
+      "tentative": true
+     },
+     {
+      "batch_num": 2,
+      "dropped": true,
+      "label": null,
+      "old_price": 50,
+      "price": 25,
+      "projected": true,
+      "reason": "3 days at this price",
+      "state": "price",
+      "tentative": true
+     },
+     {
+      "batch_num": 2,
+      "dropped": false,
+      "label": null,
+      "old_price": null,
+      "price": 25,
+      "projected": true,
+      "reason": null,
+      "state": "price",
+      "tentative": true
+     },
+     {
+      "batch_num": 2,
+      "dropped": true,
+      "label": null,
+      "old_price": 25,
+      "price": 10,
+      "projected": true,
+      "reason": "Last drop to \u20b110",
+      "state": "price",
+      "tentative": true
+     }
+    ],
+    "initial_inventory": 30,
+    "item_id": 4,
+    "name": "Tee",
+    "next_batch": {
+     "arrival_price": 125,
+     "batch_num": 2,
+     "initial_inventory": 10,
+     "start_date": "2026-12-02",
+     "tentative": true
+    },
+    "next_price": 10,
+    "next_reason": "At floor",
+    "old_price": null,
+    "price": 10,
+    "shifted": false,
+    "sold": 19,
+    "start_date": "2026-11-04",
+    "status": "",
+    "stock_left": 11,
+    "suggested_price": 36.67
+   }
+  ]
+ },
+ "get_items": {
+  "names": [
+   "<img src=x onerror=alert(1)>",
+   "=1+1",
+   "Denim jacket",
+   "Floral dress",
+   "Old cap",
+   "Scarf",
+   "Tee"
+  ],
+  "price_date": "2026-12-01",
+  "rows": [
+   {
+    "arrival_date": "2026-11-16",
+    "arrival_price": 50,
+    "batch_count": 1,
+    "batch_id": 8,
+    "batch_num": 1,
+    "can_delete_newest": false,
+    "initial_inventory": 3,
+    "item_id": 7,
+    "name": "<img src=x onerror=alert(1)>",
+    "next_batch": null,
+    "next_price": null,
+    "next_reason": "Sold out",
+    "old_price": null,
+    "price": null,
+    "shifted": false,
+    "sold": 3,
+    "start_date": "2026-11-16",
+    "status": "Sold out",
+    "stock_left": 0,
+    "suggested_price": 0.0
+   },
+   {
+    "arrival_date": "2026-11-12",
+    "arrival_price": 75,
+    "batch_count": 1,
+    "batch_id": 7,
+    "batch_num": 1,
+    "can_delete_newest": false,
+    "initial_inventory": 8,
+    "item_id": 6,
+    "name": "=1+1",
+    "next_batch": null,
+    "next_price": null,
+    "next_reason": "Sold out",
+    "old_price": null,
+    "price": null,
+    "shifted": false,
+    "sold": 8,
+    "start_date": "2026-11-12",
+    "status": "Sold out",
+    "stock_left": 0,
+    "suggested_price": 0.0
+   },
+   {
+    "arrival_date": "2026-11-10",
+    "arrival_price": 450,
+    "batch_count": 2,
+    "batch_id": 6,
+    "batch_num": 2,
+    "can_delete_newest": false,
+    "initial_inventory": 6,
+    "item_id": 3,
+    "name": "Denim jacket",
+    "next_batch": null,
+    "next_price": null,
+    "next_reason": "Sold out",
+    "old_price": null,
+    "price": null,
+    "shifted": false,
+    "sold": 6,
+    "start_date": "2026-11-10",
+    "status": "Sold out",
+    "stock_left": 0,
+    "suggested_price": 0.0
+   },
+   {
+    "arrival_date": "2026-11-02",
+    "arrival_price": 300,
+    "batch_count": 1,
+    "batch_id": 2,
+    "batch_num": 1,
+    "can_delete_newest": false,
+    "initial_inventory": 20,
+    "item_id": 2,
+    "name": "Floral dress",
+    "next_batch": null,
+    "next_price": null,
+    "next_reason": "Sold out",
+    "old_price": null,
+    "price": null,
+    "shifted": false,
+    "sold": 20,
+    "start_date": "2026-11-02",
+    "status": "Sold out",
+    "stock_left": 0,
+    "suggested_price": 0.0
+   },
+   {
+    "arrival_date": "2026-11-09",
+    "arrival_price": 200,
+    "batch_count": 1,
+    "batch_id": 5,
+    "batch_num": 1,
+    "can_delete_newest": false,
+    "initial_inventory": 12,
+    "item_id": 5,
+    "name": "Scarf",
+    "next_batch": null,
+    "next_price": null,
+    "next_reason": "Sold out",
+    "old_price": null,
+    "price": null,
+    "shifted": false,
+    "sold": 12,
+    "start_date": "2026-11-09",
+    "status": "Sold out",
+    "stock_left": 0,
+    "suggested_price": 0.0
+   },
+   {
+    "arrival_date": "2026-11-04",
+    "arrival_price": 100,
+    "batch_count": 2,
+    "batch_id": 4,
+    "batch_num": 1,
+    "can_delete_newest": true,
+    "initial_inventory": 30,
+    "item_id": 4,
+    "name": "Tee",
+    "next_batch": {
+     "arrival_price": 125,
+     "batch_num": 2,
+     "initial_inventory": 10,
+     "start_date": "2026-12-02",
+     "tentative": true
+    },
+    "next_price": 10,
+    "next_reason": "At floor",
+    "old_price": null,
+    "price": 10,
+    "shifted": false,
+    "sold": 19,
+    "start_date": "2026-11-04",
+    "status": "",
+    "stock_left": 11,
+    "suggested_price": 36.67
+   }
+  ],
+  "today": "2026-12-01"
+ },
+ "get_performance": {
+  "2": {
+   "item": {
+    "arrival_date": "2026-11-02",
+    "arrival_price": 300,
+    "batch_count": 1,
+    "batch_id": 2,
+    "batch_num": 1,
+    "can_delete_newest": false,
+    "days": [
+     {
+      "date": "2026-11-02",
+      "dropped_today": false,
+      "has_entry": true,
+      "pieces_sold": 2,
+      "price": 300,
+      "stock_left": 18,
+      "suggested_price": 270.0
+     },
+     {
+      "date": "2026-11-03",
+      "dropped_today": true,
+      "has_entry": true,
+      "pieces_sold": 0,
+      "price": 275,
+      "stock_left": 18,
+      "suggested_price": 270.0
+     },
+     {
+      "date": "2026-11-04",
+      "dropped_today": false,
+      "has_entry": true,
+      "pieces_sold": 2,
+      "price": 275,
+      "stock_left": 16,
+      "suggested_price": 240.0
+     },
+     {
+      "date": "2026-11-05",
+      "dropped_today": true,
+      "has_entry": true,
+      "pieces_sold": 2,
+      "price": 250,
+      "stock_left": 14,
+      "suggested_price": 210.0
+     },
+     {
+      "date": "2026-11-06",
+      "dropped_today": true,
+      "has_entry": true,
+      "pieces_sold": 2,
+      "price": 225,
+      "stock_left": 12,
+      "suggested_price": 180.0
+     },
+     {
+      "date": "2026-11-07",
+      "dropped_today": true,
+      "has_entry": true,
+      "pieces_sold": 1,
+      "price": 200,
+      "stock_left": 11,
+      "suggested_price": 165.0
+     },
+     {
+      "date": "2026-11-09",
+      "dropped_today": true,
+      "has_entry": true,
+      "pieces_sold": 0,
+      "price": 175,
+      "stock_left": 11,
+      "suggested_price": 165.0
+     },
+     {
+      "date": "2026-11-10",
+      "dropped_today": false,
+      "has_entry": true,
+      "pieces_sold": 0,
+      "price": 175,
+      "stock_left": 11,
+      "suggested_price": 165.0
+     },
+     {
+      "date": "2026-11-11",
+      "dropped_today": false,
+      "has_entry": true,
+      "pieces_sold": 1,
+      "price": 175,
+      "stock_left": 10,
+      "suggested_price": 150.0
+     },
+     {
+      "date": "2026-11-12",
+      "dropped_today": true,
+      "has_entry": true,
+      "pieces_sold": 2,
+      "price": 150,
+      "stock_left": 8,
+      "suggested_price": 120.0
+     },
+     {
+      "date": "2026-11-13",
+      "dropped_today": true,
+      "has_entry": false,
+      "pieces_sold": 0,
+      "price": 125,
+      "stock_left": 8,
+      "suggested_price": 120.0
+     },
+     {
+      "date": "2026-11-14",
+      "dropped_today": false,
+      "has_entry": true,
+      "pieces_sold": 1,
+      "price": 125,
+      "stock_left": 7,
+      "suggested_price": 105.0
+     },
+     {
+      "date": "2026-11-16",
+      "dropped_today": false,
+      "has_entry": true,
+      "pieces_sold": 2,
+      "price": 125,
+      "stock_left": 5,
+      "suggested_price": 75.0
+     },
+     {
+      "date": "2026-11-17",
+      "dropped_today": true,
+      "has_entry": true,
+      "pieces_sold": 1,
+      "price": 100,
+      "stock_left": 4,
+      "suggested_price": 60.0
+     },
+     {
+      "date": "2026-11-18",
+      "dropped_today": true,
+      "has_entry": true,
+      "pieces_sold": 0,
+      "price": 75,
+      "stock_left": 4,
+      "suggested_price": 60.0
+     },
+     {
+      "date": "2026-11-19",
+      "dropped_today": false,
+      "has_entry": true,
+      "pieces_sold": 1,
+      "price": 75,
+      "stock_left": 3,
+      "suggested_price": 45.0
+     },
+     {
+      "date": "2026-11-20",
+      "dropped_today": true,
+      "has_entry": true,
+      "pieces_sold": 2,
+      "price": 50,
+      "stock_left": 1,
+      "suggested_price": 15.0
+     },
+     {
+      "date": "2026-11-21",
+      "dropped_today": true,
+      "has_entry": true,
+      "pieces_sold": 0,
+      "price": 25,
+      "stock_left": 1,
+      "suggested_price": 15.0
+     },
+     {
+      "date": "2026-11-23",
+      "dropped_today": false,
+      "has_entry": true,
+      "pieces_sold": 1,
+      "price": 25,
+      "stock_left": 0,
+      "suggested_price": 0.0
+     }
+    ],
+    "floor_date": null,
+    "initial_inventory": 20,
+    "item_id": 2,
+    "name": "Floral dress",
+    "next_batch": null,
+    "next_price": null,
+    "next_reason": "Sold out",
+    "old_price": null,
+    "price": null,
+    "projection": [],
+    "shifted": false,
+    "sold": 20,
+    "start_date": "2026-11-02",
+    "stats": {
+     "average_per_day": 1.1,
+     "inventory": 20,
+     "markdowns": 11,
+     "price_today": null,
+     "selling_days": 19,
+     "sold": 20
+    },
+    "status": "Sold out",
+    "stock_left": 0,
+    "suggested_price": 0.0
+   },
+   "items": [
+    {
+     "item_id": 7,
+     "name": "<img src=x onerror=alert(1)>"
+    },
+    {
+     "item_id": 6,
+     "name": "=1+1"
+    },
+    {
+     "item_id": 3,
+     "name": "Denim jacket"
+    },
+    {
+     "item_id": 2,
+     "name": "Floral dress"
+    },
+    {
+     "item_id": 5,
+     "name": "Scarf"
+    },
+    {
+     "item_id": 4,
+     "name": "Tee"
+    }
+   ]
+  },
+  "3": {
+   "item": {
+    "arrival_date": "2026-11-10",
+    "arrival_price": 450,
+    "batch_count": 2,
+    "batch_id": 6,
+    "batch_num": 2,
+    "can_delete_newest": false,
+    "days": [
+     {
+      "date": "2026-11-10",
+      "dropped_today": false,
+      "has_entry": true,
+      "pieces_sold": 2,
+      "price": 450,
+      "stock_left": 4,
+      "suggested_price": 300.0
+     },
+     {
+      "date": "2026-11-11",
+      "dropped_today": true,
+      "has_entry": true,
+      "pieces_sold": 2,
+      "price": 425,
+      "stock_left": 2,
+      "suggested_price": 150.0
+     },
+     {
+      "date": "2026-11-12",
+      "dropped_today": true,
+      "has_entry": true,
+      "pieces_sold": 2,
+      "price": 400,
+      "stock_left": 0,
+      "suggested_price": 0.0
+     }
+    ],
+    "floor_date": null,
+    "initial_inventory": 6,
+    "item_id": 3,
+    "name": "Denim jacket",
+    "next_batch": null,
+    "next_price": null,
+    "next_reason": "Sold out",
+    "old_price": null,
+    "price": null,
+    "projection": [],
+    "shifted": false,
+    "sold": 6,
+    "start_date": "2026-11-10",
+    "stats": {
+     "average_per_day": 2.0,
+     "inventory": 6,
+     "markdowns": 2,
+     "price_today": null,
+     "selling_days": 3,
+     "sold": 6
+    },
+    "status": "Sold out",
+    "stock_left": 0,
+    "suggested_price": 0.0
+   },
+   "items": [
+    {
+     "item_id": 7,
+     "name": "<img src=x onerror=alert(1)>"
+    },
+    {
+     "item_id": 6,
+     "name": "=1+1"
+    },
+    {
+     "item_id": 3,
+     "name": "Denim jacket"
+    },
+    {
+     "item_id": 2,
+     "name": "Floral dress"
+    },
+    {
+     "item_id": 5,
+     "name": "Scarf"
+    },
+    {
+     "item_id": 4,
+     "name": "Tee"
+    }
+   ]
+  },
+  "4": {
+   "item": {
+    "arrival_date": "2026-11-04",
+    "arrival_price": 100,
+    "batch_count": 2,
+    "batch_id": 4,
+    "batch_num": 1,
+    "can_delete_newest": true,
+    "days": [
+     {
+      "date": "2026-11-04",
+      "dropped_today": false,
+      "has_entry": true,
+      "pieces_sold": 0,
+      "price": 100,
+      "stock_left": 30,
+      "suggested_price": 100.0
+     },
+     {
+      "date": "2026-11-05",
+      "dropped_today": false,
+      "has_entry": true,
+      "pieces_sold": 0,
+      "price": 100,
+      "stock_left": 30,
+      "suggested_price": 100.0
+     },
+     {
+      "date": "2026-11-06",
+      "dropped_today": false,
+      "has_entry": true,
+      "pieces_sold": 2,
+      "price": 100,
+      "stock_left": 28,
+      "suggested_price": 93.33
+     },
+     {
+      "date": "2026-11-07",
+      "dropped_today": true,
+      "has_entry": true,
+      "pieces_sold": 1,
+      "price": 75,
+      "stock_left": 27,
+      "suggested_price": 90.0
+     },
+     {
+      "date": "2026-11-09",
+      "dropped_today": false,
+      "has_entry": true,
+      "pieces_sold": 0,
+      "price": 75,
+      "stock_left": 27,
+      "suggested_price": 90.0
+     },
+     {
+      "date": "2026-11-10",
+      "dropped_today": false,
+      "has_entry": true,
+      "pieces_sold": 1,
+      "price": 75,
+      "stock_left": 26,
+      "suggested_price": 86.67
+     },
+     {
+      "date": "2026-11-11",
+      "dropped_today": true,
+      "has_entry": true,
+      "pieces_sold": 2,
+      "price": 50,
+      "stock_left": 24,
+      "suggested_price": 80.0
+     },
+     {
+      "date": "2026-11-12",
+      "dropped_today": false,
+      "has_entry": true,
+      "pieces_sold": 0,
+      "price": 50,
+      "stock_left": 24,
+      "suggested_price": 80.0
+     },
+     {
+      "date": "2026-11-13",
+      "dropped_today": false,
+      "has_entry": false,
+      "pieces_sold": 0,
+      "price": 50,
+      "stock_left": 24,
+      "suggested_price": 80.0
+     },
+     {
+      "date": "2026-11-14",
+      "dropped_today": true,
+      "has_entry": true,
+      "pieces_sold": 1,
+      "price": 25,
+      "stock_left": 23,
+      "suggested_price": 76.67
+     },
+     {
+      "date": "2026-11-16",
+      "dropped_today": false,
+      "has_entry": true,
+      "pieces_sold": 2,
+      "price": 25,
+      "stock_left": 21,
+      "suggested_price": 70.0
+     },
+     {
+      "date": "2026-11-17",
+      "dropped_today": true,
+      "has_entry": true,
+      "pieces_sold": 1,
+      "price": 10,
+      "stock_left": 20,
+      "suggested_price": 66.67
+     },
+     {
+      "date": "2026-11-18",
+      "dropped_today": false,
+      "has_entry": true,
+      "pieces_sold": 0,
+      "price": 10,
+      "stock_left": 20,
+      "suggested_price": 66.67
+     },
+     {
+      "date": "2026-11-19",
+      "dropped_today": false,
+      "has_entry": true,
+      "pieces_sold": 1,
+      "price": 10,
+      "stock_left": 19,
+      "suggested_price": 63.33
+     },
+     {
+      "date": "2026-11-20",
+      "dropped_today": false,
+      "has_entry": true,
+      "pieces_sold": 2,
+      "price": 10,
+      "stock_left": 17,
+      "suggested_price": 56.67
+     },
+     {
+      "date": "2026-11-21",
+      "dropped_today": false,
+      "has_entry": true,
+      "pieces_sold": 0,
+      "price": 10,
+      "stock_left": 17,
+      "suggested_price": 56.67
+     },
+     {
+      "date": "2026-11-23",
+      "dropped_today": false,
+      "has_entry": true,
+      "pieces_sold": 1,
+      "price": 10,
+      "stock_left": 16,
+      "suggested_price": 53.33
+     },
+     {
+      "date": "2026-11-24",
+      "dropped_today": false,
+      "has_entry": false,
+      "pieces_sold": 0,
+      "price": 10,
+      "stock_left": 16,
+      "suggested_price": 53.33
+     },
+     {
+      "date": "2026-11-25",
+      "dropped_today": false,
+      "has_entry": true,
+      "pieces_sold": 0,
+      "price": 10,
+      "stock_left": 16,
+      "suggested_price": 53.33
+     },
+     {
+      "date": "2026-11-26",
+      "dropped_today": false,
+      "has_entry": true,
+      "pieces_sold": 2,
+      "price": 10,
+      "stock_left": 14,
+      "suggested_price": 46.67
+     },
+     {
+      "date": "2026-11-27",
+      "dropped_today": false,
+      "has_entry": true,
+      "pieces_sold": 0,
+      "price": 10,
+      "stock_left": 14,
+      "suggested_price": 46.67
+     },
+     {
+      "date": "2026-11-28",
+      "dropped_today": false,
+      "has_entry": true,
+      "pieces_sold": 1,
+      "price": 10,
+      "stock_left": 13,
+      "suggested_price": 43.33
+     },
+     {
+      "date": "2026-11-30",
+      "dropped_today": false,
+      "has_entry": true,
+      "pieces_sold": 2,
+      "price": 10,
+      "stock_left": 11,
+      "suggested_price": 36.67
+     }
+    ],
+    "floor_date": "2026-11-17",
+    "initial_inventory": 30,
+    "item_id": 4,
+    "name": "Tee",
+    "next_batch": {
+     "arrival_price": 125,
+     "batch_num": 2,
+     "initial_inventory": 10,
+     "start_date": "2026-12-02",
+     "tentative": true
+    },
+    "next_price": 10,
+    "next_reason": "At floor",
+    "old_price": null,
+    "price": 10,
+    "projection": [
+     {
+      "date": "2026-12-01",
+      "dropped_today": false,
+      "price": 10
+     }
+    ],
+    "shifted": false,
+    "sold": 19,
+    "start_date": "2026-11-04",
+    "stats": {
+     "average_per_day": 0.8,
+     "inventory": 30,
+     "markdowns": 4,
+     "price_today": 10,
+     "selling_days": 23,
+     "sold": 19
+    },
+    "status": "",
+    "stock_left": 11,
+    "suggested_price": 36.67
+   },
+   "items": [
+    {
+     "item_id": 7,
+     "name": "<img src=x onerror=alert(1)>"
+    },
+    {
+     "item_id": 6,
+     "name": "=1+1"
+    },
+    {
+     "item_id": 3,
+     "name": "Denim jacket"
+    },
+    {
+     "item_id": 2,
+     "name": "Floral dress"
+    },
+    {
+     "item_id": 5,
+     "name": "Scarf"
+    },
+    {
+     "item_id": 4,
+     "name": "Tee"
+    }
+   ]
+  },
+  "5": {
+   "item": {
+    "arrival_date": "2026-11-09",
+    "arrival_price": 200,
+    "batch_count": 1,
+    "batch_id": 5,
+    "batch_num": 1,
+    "can_delete_newest": false,
+    "days": [
+     {
+      "date": "2026-11-09",
+      "dropped_today": false,
+      "has_entry": true,
+      "pieces_sold": 2,
+      "price": 200,
+      "stock_left": 10,
+      "suggested_price": 166.67
+     },
+     {
+      "date": "2026-11-10",
+      "dropped_today": true,
+      "has_entry": true,
+      "pieces_sold": 0,
+      "price": 175,
+      "stock_left": 10,
+      "suggested_price": 166.67
+     },
+     {
+      "date": "2026-11-11",
+      "dropped_today": false,
+      "has_entry": true,
+      "pieces_sold": 1,
+      "price": 175,
+      "stock_left": 9,
+      "suggested_price": 150.0
+     },
+     {
+      "date": "2026-11-12",
+      "dropped_today": true,
+      "has_entry": true,
+      "pieces_sold": 2,
+      "price": 150,
+      "stock_left": 7,
+      "suggested_price": 116.67
+     },
+     {
+      "date": "2026-11-13",
+      "dropped_today": true,
+      "has_entry": false,
+      "pieces_sold": 0,
+      "price": 125,
+      "stock_left": 7,
+      "suggested_price": 116.67
+     },
+     {
+      "date": "2026-11-14",
+      "dropped_today": false,
+      "has_entry": true,
+      "pieces_sold": 0,
+      "price": 125,
+      "stock_left": 7,
+      "suggested_price": 116.67
+     },
+     {
+      "date": "2026-11-16",
+      "dropped_today": false,
+      "has_entry": true,
+      "pieces_sold": 1,
+      "price": 125,
+      "stock_left": 6,
+      "suggested_price": 100.0
+     },
+     {
+      "date": "2026-11-17",
+      "dropped_today": true,
+      "has_entry": true,
+      "pieces_sold": 0,
+      "price": 100,
+      "stock_left": 6,
+      "suggested_price": 100.0
+     },
+     {
+      "date": "2026-11-18",
+      "dropped_today": false,
+      "has_entry": true,
+      "pieces_sold": 2,
+      "price": 100,
+      "stock_left": 4,
+      "suggested_price": 66.67
+     },
+     {
+      "date": "2026-11-19",
+      "dropped_today": true,
+      "has_entry": true,
+      "pieces_sold": 0,
+      "price": 75,
+      "stock_left": 4,
+      "suggested_price": 66.67
+     },
+     {
+      "date": "2026-11-20",
+      "dropped_today": false,
+      "has_entry": true,
+      "pieces_sold": 1,
+      "price": 75,
+      "stock_left": 3,
+      "suggested_price": 50.0
+     },
+     {
+      "date": "2026-11-21",
+      "dropped_today": true,
+      "has_entry": true,
+      "pieces_sold": 2,
+      "price": 50,
+      "stock_left": 1,
+      "suggested_price": 16.67
+     },
+     {
+      "date": "2026-11-23",
+      "dropped_today": true,
+      "has_entry": true,
+      "pieces_sold": 0,
+      "price": 25,
+      "stock_left": 1,
+      "suggested_price": 16.67
+     },
+     {
+      "date": "2026-11-24",
+      "dropped_today": false,
+      "has_entry": false,
+      "pieces_sold": 0,
+      "price": 25,
+      "stock_left": 1,
+      "suggested_price": 16.67
+     },
+     {
+      "date": "2026-11-25",
+      "dropped_today": true,
+      "has_entry": true,
+      "pieces_sold": 1,
+      "price": 10,
+      "stock_left": 0,
+      "suggested_price": 0.0
+     }
+    ],
+    "floor_date": "2026-11-25",
+    "initial_inventory": 12,
+    "item_id": 5,
+    "name": "Scarf",
+    "next_batch": null,
+    "next_price": null,
+    "next_reason": "Sold out",
+    "old_price": null,
+    "price": null,
+    "projection": [],
+    "shifted": false,
+    "sold": 12,
+    "start_date": "2026-11-09",
+    "stats": {
+     "average_per_day": 0.8,
+     "inventory": 12,
+     "markdowns": 8,
+     "price_today": null,
+     "selling_days": 15,
+     "sold": 12
+    },
+    "status": "Sold out",
+    "stock_left": 0,
+    "suggested_price": 0.0
+   },
+   "items": [
+    {
+     "item_id": 7,
+     "name": "<img src=x onerror=alert(1)>"
+    },
+    {
+     "item_id": 6,
+     "name": "=1+1"
+    },
+    {
+     "item_id": 3,
+     "name": "Denim jacket"
+    },
+    {
+     "item_id": 2,
+     "name": "Floral dress"
+    },
+    {
+     "item_id": 5,
+     "name": "Scarf"
+    },
+    {
+     "item_id": 4,
+     "name": "Tee"
+    }
+   ]
+  },
+  "6": {
+   "item": {
+    "arrival_date": "2026-11-12",
+    "arrival_price": 75,
+    "batch_count": 1,
+    "batch_id": 7,
+    "batch_num": 1,
+    "can_delete_newest": false,
+    "days": [
+     {
+      "date": "2026-11-12",
+      "dropped_today": false,
+      "has_entry": true,
+      "pieces_sold": 2,
+      "price": 75,
+      "stock_left": 6,
+      "suggested_price": 56.25
+     },
+     {
+      "date": "2026-11-13",
+      "dropped_today": false,
+      "has_entry": false,
+      "pieces_sold": 0,
+      "price": 75,
+      "stock_left": 6,
+      "suggested_price": 56.25
+     },
+     {
+      "date": "2026-11-14",
+      "dropped_today": false,
+      "has_entry": true,
+      "pieces_sold": 0,
+      "price": 75,
+      "stock_left": 6,
+      "suggested_price": 56.25
+     },
+     {
+      "date": "2026-11-16",
+      "dropped_today": true,
+      "has_entry": true,
+      "pieces_sold": 1,
+      "price": 50,
+      "stock_left": 5,
+      "suggested_price": 46.88
+     },
+     {
+      "date": "2026-11-17",
+      "dropped_today": false,
+      "has_entry": true,
+      "pieces_sold": 0,
+      "price": 50,
+      "stock_left": 5,
+      "suggested_price": 46.88
+     },
+     {
+      "date": "2026-11-18",
+      "dropped_today": false,
+      "has_entry": true,
+      "pieces_sold": 2,
+      "price": 50,
+      "stock_left": 3,
+      "suggested_price": 28.13
+     },
+     {
+      "date": "2026-11-19",
+      "dropped_today": true,
+      "has_entry": true,
+      "pieces_sold": 0,
+      "price": 25,
+      "stock_left": 3,
+      "suggested_price": 28.13
+     },
+     {
+      "date": "2026-11-20",
+      "dropped_today": false,
+      "has_entry": true,
+      "pieces_sold": 1,
+      "price": 25,
+      "stock_left": 2,
+      "suggested_price": 18.75
+     },
+     {
+      "date": "2026-11-21",
+      "dropped_today": true,
+      "has_entry": true,
+      "pieces_sold": 2,
+      "price": 10,
+      "stock_left": 0,
+      "suggested_price": 0.0
+     }
+    ],
+    "floor_date": "2026-11-21",
+    "initial_inventory": 8,
+    "item_id": 6,
+    "name": "=1+1",
+    "next_batch": null,
+    "next_price": null,
+    "next_reason": "Sold out",
+    "old_price": null,
+    "price": null,
+    "projection": [],
+    "shifted": false,
+    "sold": 8,
+    "start_date": "2026-11-12",
+    "stats": {
+     "average_per_day": 0.9,
+     "inventory": 8,
+     "markdowns": 3,
+     "price_today": null,
+     "selling_days": 9,
+     "sold": 8
+    },
+    "status": "Sold out",
+    "stock_left": 0,
+    "suggested_price": 0.0
+   },
+   "items": [
+    {
+     "item_id": 7,
+     "name": "<img src=x onerror=alert(1)>"
+    },
+    {
+     "item_id": 6,
+     "name": "=1+1"
+    },
+    {
+     "item_id": 3,
+     "name": "Denim jacket"
+    },
+    {
+     "item_id": 2,
+     "name": "Floral dress"
+    },
+    {
+     "item_id": 5,
+     "name": "Scarf"
+    },
+    {
+     "item_id": 4,
+     "name": "Tee"
+    }
+   ]
+  },
+  "7": {
+   "item": {
+    "arrival_date": "2026-11-16",
+    "arrival_price": 50,
+    "batch_count": 1,
+    "batch_id": 8,
+    "batch_num": 1,
+    "can_delete_newest": false,
+    "days": [
+     {
+      "date": "2026-11-16",
+      "dropped_today": false,
+      "has_entry": true,
+      "pieces_sold": 2,
+      "price": 50,
+      "stock_left": 1,
+      "suggested_price": 16.67
+     },
+     {
+      "date": "2026-11-17",
+      "dropped_today": true,
+      "has_entry": true,
+      "pieces_sold": 1,
+      "price": 25,
+      "stock_left": 0,
+      "suggested_price": 0.0
+     }
+    ],
+    "floor_date": null,
+    "initial_inventory": 3,
+    "item_id": 7,
+    "name": "<img src=x onerror=alert(1)>",
+    "next_batch": null,
+    "next_price": null,
+    "next_reason": "Sold out",
+    "old_price": null,
+    "price": null,
+    "projection": [],
+    "shifted": false,
+    "sold": 3,
+    "start_date": "2026-11-16",
+    "stats": {
+     "average_per_day": 1.5,
+     "inventory": 3,
+     "markdowns": 1,
+     "price_today": null,
+     "selling_days": 2,
+     "sold": 3
+    },
+    "status": "Sold out",
+    "stock_left": 0,
+    "suggested_price": 0.0
+   },
+   "items": [
+    {
+     "item_id": 7,
+     "name": "<img src=x onerror=alert(1)>"
+    },
+    {
+     "item_id": 6,
+     "name": "=1+1"
+    },
+    {
+     "item_id": 3,
+     "name": "Denim jacket"
+    },
+    {
+     "item_id": 2,
+     "name": "Floral dress"
+    },
+    {
+     "item_id": 5,
+     "name": "Scarf"
+    },
+    {
+     "item_id": 4,
+     "name": "Tee"
+    }
+   ]
+  }
+ },
+ "get_report_preview": {
+  "filename": "EasyFit Pricing report 2026-12-01.xlsx",
+  "history_days": 26,
+  "history_from": "2026-11-02",
+  "history_to": "2026-12-01",
+  "items": 6,
+  "mode": "serve",
+  "outlook_days": 26,
+  "outlook_from": "2026-12-02",
+  "outlook_markdowns": 5,
+  "outlook_to": "2026-12-31",
+  "report_date": "2026-12-01",
+  "sheet_more": 0,
+  "sheet_rows": [
+   {
+    "marked_down": false,
+    "name": "<img src=x onerror=alert(1)>",
+    "next_price": null,
+    "price": null,
+    "status": "Sold out",
+    "stock_left": 0
+   },
+   {
+    "marked_down": false,
+    "name": "=1+1",
+    "next_price": null,
+    "price": null,
+    "status": "Sold out",
+    "stock_left": 0
+   },
+   {
+    "marked_down": false,
+    "name": "Denim jacket",
+    "next_price": null,
+    "price": null,
+    "status": "Sold out",
+    "stock_left": 0
+   },
+   {
+    "marked_down": false,
+    "name": "Floral dress",
+    "next_price": null,
+    "price": null,
+    "status": "Sold out",
+    "stock_left": 0
+   },
+   {
+    "marked_down": false,
+    "name": "Scarf",
+    "next_price": null,
+    "price": null,
+    "status": "Sold out",
+    "stock_left": 0
+   },
+   {
+    "marked_down": false,
+    "name": "Tee",
+    "next_price": 10,
+    "price": 10,
+    "status": null,
+    "stock_left": 11
+   }
+  ]
+ },
+ "get_three_week": {
+  "days": [
+   "2026-11-11",
+   "2026-11-12",
+   "2026-11-13",
+   "2026-11-14",
+   "2026-11-16",
+   "2026-11-17",
+   "2026-11-18",
+   "2026-11-19",
+   "2026-11-20",
+   "2026-11-21",
+   "2026-11-23",
+   "2026-11-24",
+   "2026-11-25",
+   "2026-11-26",
+   "2026-11-27",
+   "2026-11-28",
+   "2026-11-30",
+   "2026-12-01"
+  ],
+  "earliest": "2026-10-02",
+  "end_date": "2026-12-01",
+  "rows": [
+   {
+    "arrival_date": "2026-11-16",
+    "batch_id": 8,
+    "batch_num": 1,
+    "cells": [
+     {
+      "state": "none"
+     },
+     {
+      "state": "none"
+     },
+     {
+      "state": "none"
+     },
+     {
+      "state": "none"
+     },
+     {
+      "dropped": false,
+      "has_entry": true,
+      "new_batch": true,
+      "price": 50,
+      "sold": 2,
+      "state": "price"
+     },
+     {
+      "dropped": true,
+      "has_entry": true,
+      "new_batch": false,
+      "price": 25,
+      "sold": 1,
+      "state": "price"
+     },
+     {
+      "state": "none"
+     },
+     {
+      "state": "none"
+     },
+     {
+      "state": "none"
+     },
+     {
+      "state": "none"
+     },
+     {
+      "state": "none"
+     },
+     {
+      "state": "none"
+     },
+     {
+      "state": "none"
+     },
+     {
+      "state": "none"
+     },
+     {
+      "state": "none"
+     },
+     {
+      "state": "none"
+     },
+     {
+      "state": "none"
+     },
+     {
+      "state": "none"
+     }
+    ],
+    "item_id": 7,
+    "multi_batch": false,
+    "name": "<img src=x onerror=alert(1)>",
+    "price": 25,
+    "stock_left": 0,
+    "totals": {
+     "first_price": 50,
+     "last_price": 25,
+     "markdowns": 1,
+     "sold": 3,
+     "stock_left": 0
+    }
+   },
+   {
+    "arrival_date": "2026-11-12",
+    "batch_id": 7,
+    "batch_num": 1,
+    "cells": [
+     {
+      "state": "none"
+     },
+     {
+      "dropped": false,
+      "has_entry": true,
+      "new_batch": true,
+      "price": 75,
+      "sold": 2,
+      "state": "price"
+     },
+     {
+      "dropped": false,
+      "has_entry": false,
+      "new_batch": false,
+      "price": 75,
+      "sold": 0,
+      "state": "price"
+     },
+     {
+      "dropped": false,
+      "has_entry": true,
+      "new_batch": false,
+      "price": 75,
+      "sold": 0,
+      "state": "price"
+     },
+     {
+      "dropped": true,
+      "has_entry": true,
+      "new_batch": false,
+      "price": 50,
+      "sold": 1,
+      "state": "price"
+     },
+     {
+      "dropped": false,
+      "has_entry": true,
+      "new_batch": false,
+      "price": 50,
+      "sold": 0,
+      "state": "price"
+     },
+     {
+      "dropped": false,
+      "has_entry": true,
+      "new_batch": false,
+      "price": 50,
+      "sold": 2,
+      "state": "price"
+     },
+     {
+      "dropped": true,
+      "has_entry": true,
+      "new_batch": false,
+      "price": 25,
+      "sold": 0,
+      "state": "price"
+     },
+     {
+      "dropped": false,
+      "has_entry": true,
+      "new_batch": false,
+      "price": 25,
+      "sold": 1,
+      "state": "price"
+     },
+     {
+      "dropped": true,
+      "has_entry": true,
+      "new_batch": false,
+      "price": 10,
+      "sold": 2,
+      "state": "price"
+     },
+     {
+      "state": "none"
+     },
+     {
+      "state": "none"
+     },
+     {
+      "state": "none"
+     },
+     {
+      "state": "none"
+     },
+     {
+      "state": "none"
+     },
+     {
+      "state": "none"
+     },
+     {
+      "state": "none"
+     },
+     {
+      "state": "none"
+     }
+    ],
+    "item_id": 6,
+    "multi_batch": false,
+    "name": "=1+1",
+    "price": 10,
+    "stock_left": 0,
+    "totals": {
+     "first_price": 75,
+     "last_price": 10,
+     "markdowns": 3,
+     "sold": 8,
+     "stock_left": 0
+    }
+   },
+   {
+    "arrival_date": "2026-11-10",
+    "batch_id": 6,
+    "batch_num": 2,
+    "cells": [
+     {
+      "dropped": true,
+      "has_entry": true,
+      "new_batch": false,
+      "price": 425,
+      "sold": 2,
+      "state": "price"
+     },
+     {
+      "dropped": true,
+      "has_entry": true,
+      "new_batch": false,
+      "price": 400,
+      "sold": 2,
+      "state": "price"
+     },
+     {
+      "state": "none"
+     },
+     {
+      "state": "none"
+     },
+     {
+      "state": "none"
+     },
+     {
+      "state": "none"
+     },
+     {
+      "state": "none"
+     },
+     {
+      "state": "none"
+     },
+     {
+      "state": "none"
+     },
+     {
+      "state": "none"
+     },
+     {
+      "state": "none"
+     },
+     {
+      "state": "none"
+     },
+     {
+      "state": "none"
+     },
+     {
+      "state": "none"
+     },
+     {
+      "state": "none"
+     },
+     {
+      "state": "none"
+     },
+     {
+      "state": "none"
+     },
+     {
+      "state": "none"
+     }
+    ],
+    "item_id": 3,
+    "multi_batch": false,
+    "name": "Denim jacket",
+    "price": 400,
+    "stock_left": 0,
+    "totals": {
+     "first_price": 425,
+     "last_price": 400,
+     "markdowns": 2,
+     "sold": 4,
+     "stock_left": 0
+    }
+   },
+   {
+    "arrival_date": "2026-11-02",
+    "batch_id": 2,
+    "batch_num": 1,
+    "cells": [
+     {
+      "dropped": false,
+      "has_entry": true,
+      "new_batch": false,
+      "price": 175,
+      "sold": 1,
+      "state": "price"
+     },
+     {
+      "dropped": true,
+      "has_entry": true,
+      "new_batch": false,
+      "price": 150,
+      "sold": 2,
+      "state": "price"
+     },
+     {
+      "dropped": true,
+      "has_entry": false,
+      "new_batch": false,
+      "price": 125,
+      "sold": 0,
+      "state": "price"
+     },
+     {
+      "dropped": false,
+      "has_entry": true,
+      "new_batch": false,
+      "price": 125,
+      "sold": 1,
+      "state": "price"
+     },
+     {
+      "dropped": false,
+      "has_entry": true,
+      "new_batch": false,
+      "price": 125,
+      "sold": 2,
+      "state": "price"
+     },
+     {
+      "dropped": true,
+      "has_entry": true,
+      "new_batch": false,
+      "price": 100,
+      "sold": 1,
+      "state": "price"
+     },
+     {
+      "dropped": true,
+      "has_entry": true,
+      "new_batch": false,
+      "price": 75,
+      "sold": 0,
+      "state": "price"
+     },
+     {
+      "dropped": false,
+      "has_entry": true,
+      "new_batch": false,
+      "price": 75,
+      "sold": 1,
+      "state": "price"
+     },
+     {
+      "dropped": true,
+      "has_entry": true,
+      "new_batch": false,
+      "price": 50,
+      "sold": 2,
+      "state": "price"
+     },
+     {
+      "dropped": true,
+      "has_entry": true,
+      "new_batch": false,
+      "price": 25,
+      "sold": 0,
+      "state": "price"
+     },
+     {
+      "dropped": false,
+      "has_entry": true,
+      "new_batch": false,
+      "price": 25,
+      "sold": 1,
+      "state": "price"
+     },
+     {
+      "state": "none"
+     },
+     {
+      "state": "none"
+     },
+     {
+      "state": "none"
+     },
+     {
+      "state": "none"
+     },
+     {
+      "state": "none"
+     },
+     {
+      "state": "none"
+     },
+     {
+      "state": "none"
+     }
+    ],
+    "item_id": 2,
+    "multi_batch": false,
+    "name": "Floral dress",
+    "price": 25,
+    "stock_left": 0,
+    "totals": {
+     "first_price": 175,
+     "last_price": 25,
+     "markdowns": 6,
+     "sold": 11,
+     "stock_left": 0
+    }
+   },
+   {
+    "arrival_date": "2026-11-09",
+    "batch_id": 5,
+    "batch_num": 1,
+    "cells": [
+     {
+      "dropped": false,
+      "has_entry": true,
+      "new_batch": false,
+      "price": 175,
+      "sold": 1,
+      "state": "price"
+     },
+     {
+      "dropped": true,
+      "has_entry": true,
+      "new_batch": false,
+      "price": 150,
+      "sold": 2,
+      "state": "price"
+     },
+     {
+      "dropped": true,
+      "has_entry": false,
+      "new_batch": false,
+      "price": 125,
+      "sold": 0,
+      "state": "price"
+     },
+     {
+      "dropped": false,
+      "has_entry": true,
+      "new_batch": false,
+      "price": 125,
+      "sold": 0,
+      "state": "price"
+     },
+     {
+      "dropped": false,
+      "has_entry": true,
+      "new_batch": false,
+      "price": 125,
+      "sold": 1,
+      "state": "price"
+     },
+     {
+      "dropped": true,
+      "has_entry": true,
+      "new_batch": false,
+      "price": 100,
+      "sold": 0,
+      "state": "price"
+     },
+     {
+      "dropped": false,
+      "has_entry": true,
+      "new_batch": false,
+      "price": 100,
+      "sold": 2,
+      "state": "price"
+     },
+     {
+      "dropped": true,
+      "has_entry": true,
+      "new_batch": false,
+      "price": 75,
+      "sold": 0,
+      "state": "price"
+     },
+     {
+      "dropped": false,
+      "has_entry": true,
+      "new_batch": false,
+      "price": 75,
+      "sold": 1,
+      "state": "price"
+     },
+     {
+      "dropped": true,
+      "has_entry": true,
+      "new_batch": false,
+      "price": 50,
+      "sold": 2,
+      "state": "price"
+     },
+     {
+      "dropped": true,
+      "has_entry": true,
+      "new_batch": false,
+      "price": 25,
+      "sold": 0,
+      "state": "price"
+     },
+     {
+      "dropped": false,
+      "has_entry": false,
+      "new_batch": false,
+      "price": 25,
+      "sold": 0,
+      "state": "price"
+     },
+     {
+      "dropped": true,
+      "has_entry": true,
+      "new_batch": false,
+      "price": 10,
+      "sold": 1,
+      "state": "price"
+     },
+     {
+      "state": "none"
+     },
+     {
+      "state": "none"
+     },
+     {
+      "state": "none"
+     },
+     {
+      "state": "none"
+     },
+     {
+      "state": "none"
+     }
+    ],
+    "item_id": 5,
+    "multi_batch": false,
+    "name": "Scarf",
+    "price": 10,
+    "stock_left": 0,
+    "totals": {
+     "first_price": 175,
+     "last_price": 10,
+     "markdowns": 7,
+     "sold": 10,
+     "stock_left": 0
+    }
+   },
+   {
+    "arrival_date": "2026-11-04",
+    "batch_id": 4,
+    "batch_num": 1,
+    "cells": [
+     {
+      "dropped": true,
+      "has_entry": true,
+      "new_batch": false,
+      "price": 50,
+      "sold": 2,
+      "state": "price"
+     },
+     {
+      "dropped": false,
+      "has_entry": true,
+      "new_batch": false,
+      "price": 50,
+      "sold": 0,
+      "state": "price"
+     },
+     {
+      "dropped": false,
+      "has_entry": false,
+      "new_batch": false,
+      "price": 50,
+      "sold": 0,
+      "state": "price"
+     },
+     {
+      "dropped": true,
+      "has_entry": true,
+      "new_batch": false,
+      "price": 25,
+      "sold": 1,
+      "state": "price"
+     },
+     {
+      "dropped": false,
+      "has_entry": true,
+      "new_batch": false,
+      "price": 25,
+      "sold": 2,
+      "state": "price"
+     },
+     {
+      "dropped": true,
+      "has_entry": true,
+      "new_batch": false,
+      "price": 10,
+      "sold": 1,
+      "state": "price"
+     },
+     {
+      "dropped": false,
+      "has_entry": true,
+      "new_batch": false,
+      "price": 10,
+      "sold": 0,
+      "state": "price"
+     },
+     {
+      "dropped": false,
+      "has_entry": true,
+      "new_batch": false,
+      "price": 10,
+      "sold": 1,
+      "state": "price"
+     },
+     {
+      "dropped": false,
+      "has_entry": true,
+      "new_batch": false,
+      "price": 10,
+      "sold": 2,
+      "state": "price"
+     },
+     {
+      "dropped": false,
+      "has_entry": true,
+      "new_batch": false,
+      "price": 10,
+      "sold": 0,
+      "state": "price"
+     },
+     {
+      "dropped": false,
+      "has_entry": true,
+      "new_batch": false,
+      "price": 10,
+      "sold": 1,
+      "state": "price"
+     },
+     {
+      "dropped": false,
+      "has_entry": false,
+      "new_batch": false,
+      "price": 10,
+      "sold": 0,
+      "state": "price"
+     },
+     {
+      "dropped": false,
+      "has_entry": true,
+      "new_batch": false,
+      "price": 10,
+      "sold": 0,
+      "state": "price"
+     },
+     {
+      "dropped": false,
+      "has_entry": true,
+      "new_batch": false,
+      "price": 10,
+      "sold": 2,
+      "state": "price"
+     },
+     {
+      "dropped": false,
+      "has_entry": true,
+      "new_batch": false,
+      "price": 10,
+      "sold": 0,
+      "state": "price"
+     },
+     {
+      "dropped": false,
+      "has_entry": true,
+      "new_batch": false,
+      "price": 10,
+      "sold": 1,
+      "state": "price"
+     },
+     {
+      "dropped": false,
+      "has_entry": true,
+      "new_batch": false,
+      "price": 10,
+      "sold": 2,
+      "state": "price"
+     },
+     {
+      "dropped": false,
+      "has_entry": false,
+      "new_batch": false,
+      "price": 10,
+      "sold": null,
+      "state": "price"
+     }
+    ],
+    "item_id": 4,
+    "multi_batch": false,
+    "name": "Tee",
+    "price": 10,
+    "stock_left": 11,
+    "totals": {
+     "first_price": 50,
+     "last_price": 10,
+     "markdowns": 3,
+     "sold": 15,
+     "stock_left": 11
+    }
+   }
+  ],
+  "today": "2026-12-01"
+ },
+ "get_three_week_earlier": {
+  "days": [
+   "2026-10-26",
+   "2026-10-27",
+   "2026-10-28",
+   "2026-10-29",
+   "2026-10-30",
+   "2026-10-31",
+   "2026-11-02",
+   "2026-11-03",
+   "2026-11-04",
+   "2026-11-05",
+   "2026-11-06",
+   "2026-11-07",
+   "2026-11-09",
+   "2026-11-10",
+   "2026-11-11",
+   "2026-11-12",
+   "2026-11-13",
+   "2026-11-14"
+  ],
+  "earliest": "2026-10-02",
+  "end_date": "2026-11-14",
+  "rows": [
+   {
+    "arrival_date": "2026-11-12",
+    "batch_id": 7,
+    "batch_num": 1,
+    "cells": [
+     {
+      "state": "none"
+     },
+     {
+      "state": "none"
+     },
+     {
+      "state": "none"
+     },
+     {
+      "state": "none"
+     },
+     {
+      "state": "none"
+     },
+     {
+      "state": "none"
+     },
+     {
+      "state": "none"
+     },
+     {
+      "state": "none"
+     },
+     {
+      "state": "none"
+     },
+     {
+      "state": "none"
+     },
+     {
+      "state": "none"
+     },
+     {
+      "state": "none"
+     },
+     {
+      "state": "none"
+     },
+     {
+      "state": "none"
+     },
+     {
+      "state": "none"
+     },
+     {
+      "dropped": false,
+      "has_entry": true,
+      "new_batch": true,
+      "price": 75,
+      "sold": 2,
+      "state": "price"
+     },
+     {
+      "dropped": false,
+      "has_entry": false,
+      "new_batch": false,
+      "price": 75,
+      "sold": 0,
+      "state": "price"
+     },
+     {
+      "dropped": false,
+      "has_entry": true,
+      "new_batch": false,
+      "price": 75,
+      "sold": 0,
+      "state": "price"
+     }
+    ],
+    "item_id": 6,
+    "multi_batch": false,
+    "name": "=1+1",
+    "price": 75,
+    "stock_left": 6,
+    "totals": {
+     "first_price": 75,
+     "last_price": 75,
+     "markdowns": 0,
+     "sold": 2,
+     "stock_left": 6
+    }
+   },
+   {
+    "arrival_date": "2026-11-03",
+    "batch_id": 3,
+    "batch_num": 1,
+    "cells": [
+     {
+      "state": "none"
+     },
+     {
+      "state": "none"
+     },
+     {
+      "state": "none"
+     },
+     {
+      "state": "none"
+     },
+     {
+      "state": "none"
+     },
+     {
+      "state": "none"
+     },
+     {
+      "state": "none"
+     },
+     {
+      "dropped": false,
+      "has_entry": true,
+      "new_batch": true,
+      "price": 500,
+      "sold": 2,
+      "state": "price"
+     },
+     {
+      "dropped": true,
+      "has_entry": true,
+      "new_batch": false,
+      "price": 475,
+      "sold": 2,
+      "state": "price"
+     },
+     {
+      "dropped": true,
+      "has_entry": true,
+      "new_batch": false,
+      "price": 450,
+      "sold": 1,
+      "state": "price"
+     },
+     {
+      "state": "none"
+     },
+     {
+      "state": "none"
+     },
+     {
+      "state": "none"
+     },
+     {
+      "state": "none"
+     },
+     {
+      "state": "none"
+     },
+     {
+      "state": "none"
+     },
+     {
+      "state": "none"
+     },
+     {
+      "state": "none"
+     }
+    ],
+    "item_id": 3,
+    "multi_batch": true,
+    "name": "Denim jacket",
+    "price": 450,
+    "stock_left": 0,
+    "totals": {
+     "first_price": 500,
+     "last_price": 450,
+     "markdowns": 2,
+     "sold": 5,
+     "stock_left": 0
+    }
+   },
+   {
+    "arrival_date": "2026-11-10",
+    "batch_id": 6,
+    "batch_num": 2,
+    "cells": [
+     {
+      "state": "none"
+     },
+     {
+      "state": "none"
+     },
+     {
+      "state": "none"
+     },
+     {
+      "state": "none"
+     },
+     {
+      "state": "none"
+     },
+     {
+      "state": "none"
+     },
+     {
+      "state": "none"
+     },
+     {
+      "state": "none"
+     },
+     {
+      "state": "none"
+     },
+     {
+      "state": "none"
+     },
+     {
+      "state": "none"
+     },
+     {
+      "state": "none"
+     },
+     {
+      "state": "none"
+     },
+     {
+      "dropped": false,
+      "has_entry": true,
+      "new_batch": true,
+      "price": 450,
+      "sold": 2,
+      "state": "price"
+     },
+     {
+      "dropped": true,
+      "has_entry": true,
+      "new_batch": false,
+      "price": 425,
+      "sold": 2,
+      "state": "price"
+     },
+     {
+      "dropped": true,
+      "has_entry": true,
+      "new_batch": false,
+      "price": 400,
+      "sold": 2,
+      "state": "price"
+     },
+     {
+      "state": "none"
+     },
+     {
+      "state": "none"
+     }
+    ],
+    "item_id": 3,
+    "multi_batch": true,
+    "name": "Denim jacket",
+    "price": 400,
+    "stock_left": 0,
+    "totals": {
+     "first_price": 450,
+     "last_price": 400,
+     "markdowns": 2,
+     "sold": 6,
+     "stock_left": 0
+    }
+   },
+   {
+    "arrival_date": "2026-11-02",
+    "batch_id": 2,
+    "batch_num": 1,
+    "cells": [
+     {
+      "state": "none"
+     },
+     {
+      "state": "none"
+     },
+     {
+      "state": "none"
+     },
+     {
+      "state": "none"
+     },
+     {
+      "state": "none"
+     },
+     {
+      "state": "none"
+     },
+     {
+      "dropped": false,
+      "has_entry": true,
+      "new_batch": true,
+      "price": 300,
+      "sold": 2,
+      "state": "price"
+     },
+     {
+      "dropped": true,
+      "has_entry": true,
+      "new_batch": false,
+      "price": 275,
+      "sold": 0,
+      "state": "price"
+     },
+     {
+      "dropped": false,
+      "has_entry": true,
+      "new_batch": false,
+      "price": 275,
+      "sold": 2,
+      "state": "price"
+     },
+     {
+      "dropped": true,
+      "has_entry": true,
+      "new_batch": false,
+      "price": 250,
+      "sold": 2,
+      "state": "price"
+     },
+     {
+      "dropped": true,
+      "has_entry": true,
+      "new_batch": false,
+      "price": 225,
+      "sold": 2,
+      "state": "price"
+     },
+     {
+      "dropped": true,
+      "has_entry": true,
+      "new_batch": false,
+      "price": 200,
+      "sold": 1,
+      "state": "price"
+     },
+     {
+      "dropped": true,
+      "has_entry": true,
+      "new_batch": false,
+      "price": 175,
+      "sold": 0,
+      "state": "price"
+     },
+     {
+      "dropped": false,
+      "has_entry": true,
+      "new_batch": false,
+      "price": 175,
+      "sold": 0,
+      "state": "price"
+     },
+     {
+      "dropped": false,
+      "has_entry": true,
+      "new_batch": false,
+      "price": 175,
+      "sold": 1,
+      "state": "price"
+     },
+     {
+      "dropped": true,
+      "has_entry": true,
+      "new_batch": false,
+      "price": 150,
+      "sold": 2,
+      "state": "price"
+     },
+     {
+      "dropped": true,
+      "has_entry": false,
+      "new_batch": false,
+      "price": 125,
+      "sold": 0,
+      "state": "price"
+     },
+     {
+      "dropped": false,
+      "has_entry": true,
+      "new_batch": false,
+      "price": 125,
+      "sold": 1,
+      "state": "price"
+     }
+    ],
+    "item_id": 2,
+    "multi_batch": false,
+    "name": "Floral dress",
+    "price": 125,
+    "stock_left": 7,
+    "totals": {
+     "first_price": 300,
+     "last_price": 125,
+     "markdowns": 7,
+     "sold": 13,
+     "stock_left": 7
+    }
+   },
+   {
+    "arrival_date": "2026-11-09",
+    "batch_id": 5,
+    "batch_num": 1,
+    "cells": [
+     {
+      "state": "none"
+     },
+     {
+      "state": "none"
+     },
+     {
+      "state": "none"
+     },
+     {
+      "state": "none"
+     },
+     {
+      "state": "none"
+     },
+     {
+      "state": "none"
+     },
+     {
+      "state": "none"
+     },
+     {
+      "state": "none"
+     },
+     {
+      "state": "none"
+     },
+     {
+      "state": "none"
+     },
+     {
+      "state": "none"
+     },
+     {
+      "state": "none"
+     },
+     {
+      "dropped": false,
+      "has_entry": true,
+      "new_batch": true,
+      "price": 200,
+      "sold": 2,
+      "state": "price"
+     },
+     {
+      "dropped": true,
+      "has_entry": true,
+      "new_batch": false,
+      "price": 175,
+      "sold": 0,
+      "state": "price"
+     },
+     {
+      "dropped": false,
+      "has_entry": true,
+      "new_batch": false,
+      "price": 175,
+      "sold": 1,
+      "state": "price"
+     },
+     {
+      "dropped": true,
+      "has_entry": true,
+      "new_batch": false,
+      "price": 150,
+      "sold": 2,
+      "state": "price"
+     },
+     {
+      "dropped": true,
+      "has_entry": false,
+      "new_batch": false,
+      "price": 125,
+      "sold": 0,
+      "state": "price"
+     },
+     {
+      "dropped": false,
+      "has_entry": true,
+      "new_batch": false,
+      "price": 125,
+      "sold": 0,
+      "state": "price"
+     }
+    ],
+    "item_id": 5,
+    "multi_batch": false,
+    "name": "Scarf",
+    "price": 125,
+    "stock_left": 7,
+    "totals": {
+     "first_price": 200,
+     "last_price": 125,
+     "markdowns": 3,
+     "sold": 5,
+     "stock_left": 7
+    }
+   },
+   {
+    "arrival_date": "2026-11-04",
+    "batch_id": 4,
+    "batch_num": 1,
+    "cells": [
+     {
+      "state": "none"
+     },
+     {
+      "state": "none"
+     },
+     {
+      "state": "none"
+     },
+     {
+      "state": "none"
+     },
+     {
+      "state": "none"
+     },
+     {
+      "state": "none"
+     },
+     {
+      "state": "none"
+     },
+     {
+      "state": "none"
+     },
+     {
+      "dropped": false,
+      "has_entry": true,
+      "new_batch": true,
+      "price": 100,
+      "sold": 0,
+      "state": "price"
+     },
+     {
+      "dropped": false,
+      "has_entry": true,
+      "new_batch": false,
+      "price": 100,
+      "sold": 0,
+      "state": "price"
+     },
+     {
+      "dropped": false,
+      "has_entry": true,
+      "new_batch": false,
+      "price": 100,
+      "sold": 2,
+      "state": "price"
+     },
+     {
+      "dropped": true,
+      "has_entry": true,
+      "new_batch": false,
+      "price": 75,
+      "sold": 1,
+      "state": "price"
+     },
+     {
+      "dropped": false,
+      "has_entry": true,
+      "new_batch": false,
+      "price": 75,
+      "sold": 0,
+      "state": "price"
+     },
+     {
+      "dropped": false,
+      "has_entry": true,
+      "new_batch": false,
+      "price": 75,
+      "sold": 1,
+      "state": "price"
+     },
+     {
+      "dropped": true,
+      "has_entry": true,
+      "new_batch": false,
+      "price": 50,
+      "sold": 2,
+      "state": "price"
+     },
+     {
+      "dropped": false,
+      "has_entry": true,
+      "new_batch": false,
+      "price": 50,
+      "sold": 0,
+      "state": "price"
+     },
+     {
+      "dropped": false,
+      "has_entry": false,
+      "new_batch": false,
+      "price": 50,
+      "sold": 0,
+      "state": "price"
+     },
+     {
+      "dropped": true,
+      "has_entry": true,
+      "new_batch": false,
+      "price": 25,
+      "sold": 1,
+      "state": "price"
+     }
+    ],
+    "item_id": 4,
+    "multi_batch": false,
+    "name": "Tee",
+    "price": 25,
+    "stock_left": 23,
+    "totals": {
+     "first_price": 100,
+     "last_price": 25,
+     "markdowns": 3,
+     "sold": 7,
+     "stock_left": 23
+    }
+   }
+  ],
+  "today": "2026-12-01"
+ },
+ "made_by": "EasyFit Pricing 1.0.2 (schema v1)",
+ "report_data": {
+  "filename": "EasyFit Pricing report 2026-12-01.xlsx",
+  "history": [
+   {
+    "arrival_date": "2026-11-16",
+    "item_id": 7,
+    "markdowns": [
+     false,
+     false,
+     false,
+     false,
+     false,
+     false,
+     false,
+     false,
+     false,
+     false,
+     false,
+     false,
+     false,
+     true,
+     false,
+     false,
+     false,
+     false,
+     false,
+     false,
+     false,
+     false,
+     false,
+     false,
+     false,
+     false
+    ],
+    "name": "<img src=x onerror=alert(1)>",
+    "price": null,
+    "prices": [
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     50,
+     25,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null
+    ],
+    "sold": 3,
+    "stock_left": 0
+   },
+   {
+    "arrival_date": "2026-11-12",
+    "item_id": 6,
+    "markdowns": [
+     false,
+     false,
+     false,
+     false,
+     false,
+     false,
+     false,
+     false,
+     false,
+     false,
+     false,
+     false,
+     true,
+     false,
+     false,
+     true,
+     false,
+     true,
+     false,
+     false,
+     false,
+     false,
+     false,
+     false,
+     false,
+     false
+    ],
+    "name": "=1+1",
+    "price": null,
+    "prices": [
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     75,
+     75,
+     75,
+     50,
+     50,
+     50,
+     25,
+     25,
+     10,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null
+    ],
+    "sold": 8,
+    "stock_left": 0
+   },
+   {
+    "arrival_date": "2026-11-10",
+    "item_id": 3,
+    "markdowns": [
+     false,
+     false,
+     true,
+     true,
+     false,
+     false,
+     false,
+     false,
+     true,
+     true,
+     false,
+     false,
+     false,
+     false,
+     false,
+     false,
+     false,
+     false,
+     false,
+     false,
+     false,
+     false,
+     false,
+     false,
+     false,
+     false
+    ],
+    "name": "Denim jacket",
+    "price": null,
+    "prices": [
+     null,
+     500,
+     475,
+     450,
+     null,
+     null,
+     null,
+     450,
+     425,
+     400,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null
+    ],
+    "sold": 11,
+    "stock_left": 0
+   },
+   {
+    "arrival_date": "2026-11-02",
+    "item_id": 2,
+    "markdowns": [
+     false,
+     true,
+     false,
+     true,
+     true,
+     true,
+     true,
+     false,
+     false,
+     true,
+     true,
+     false,
+     false,
+     true,
+     true,
+     false,
+     true,
+     true,
+     false,
+     false,
+     false,
+     false,
+     false,
+     false,
+     false,
+     false
+    ],
+    "name": "Floral dress",
+    "price": null,
+    "prices": [
+     300,
+     275,
+     275,
+     250,
+     225,
+     200,
+     175,
+     175,
+     175,
+     150,
+     125,
+     125,
+     125,
+     100,
+     75,
+     75,
+     50,
+     25,
+     25,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null
+    ],
+    "sold": 20,
+    "stock_left": 0
+   },
+   {
+    "arrival_date": "2026-11-09",
+    "item_id": 5,
+    "markdowns": [
+     false,
+     false,
+     false,
+     false,
+     false,
+     false,
+     false,
+     true,
+     false,
+     true,
+     true,
+     false,
+     false,
+     true,
+     false,
+     true,
+     false,
+     true,
+     true,
+     false,
+     true,
+     false,
+     false,
+     false,
+     false,
+     false
+    ],
+    "name": "Scarf",
+    "price": null,
+    "prices": [
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     200,
+     175,
+     175,
+     150,
+     125,
+     125,
+     125,
+     100,
+     100,
+     75,
+     75,
+     50,
+     25,
+     25,
+     10,
+     null,
+     null,
+     null,
+     null,
+     null
+    ],
+    "sold": 12,
+    "stock_left": 0
+   },
+   {
+    "arrival_date": "2026-11-04",
+    "item_id": 4,
+    "markdowns": [
+     false,
+     false,
+     false,
+     false,
+     false,
+     true,
+     false,
+     false,
+     true,
+     false,
+     false,
+     true,
+     false,
+     true,
+     false,
+     false,
+     false,
+     false,
+     false,
+     false,
+     false,
+     false,
+     false,
+     false,
+     false,
+     false
+    ],
+    "name": "Tee",
+    "price": 10,
+    "prices": [
+     null,
+     null,
+     100,
+     100,
+     100,
+     75,
+     75,
+     75,
+     50,
+     50,
+     50,
+     25,
+     25,
+     10,
+     10,
+     10,
+     10,
+     10,
+     10,
+     10,
+     10,
+     10,
+     10,
+     10,
+     10,
+     10
+    ],
+    "sold": 19,
+    "stock_left": 11
+   }
+  ],
+  "history_days": [
+   "2026-11-02",
+   "2026-11-03",
+   "2026-11-04",
+   "2026-11-05",
+   "2026-11-06",
+   "2026-11-07",
+   "2026-11-09",
+   "2026-11-10",
+   "2026-11-11",
+   "2026-11-12",
+   "2026-11-13",
+   "2026-11-14",
+   "2026-11-16",
+   "2026-11-17",
+   "2026-11-18",
+   "2026-11-19",
+   "2026-11-20",
+   "2026-11-21",
+   "2026-11-23",
+   "2026-11-24",
+   "2026-11-25",
+   "2026-11-26",
+   "2026-11-27",
+   "2026-11-28",
+   "2026-11-30",
+   "2026-12-01"
+  ],
+  "outlook": [
+   {
+    "arrival_date": "2026-11-16",
+    "item_id": 7,
+    "markdowns": [
+     false,
+     false,
+     false,
+     false,
+     false,
+     false,
+     false,
+     false,
+     false,
+     false,
+     false,
+     false,
+     false,
+     false,
+     false,
+     false,
+     false,
+     false,
+     false,
+     false,
+     false,
+     false,
+     false,
+     false,
+     false,
+     false
+    ],
+    "name": "<img src=x onerror=alert(1)>",
+    "price": null,
+    "prices": [
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null
+    ],
+    "stock_left": 0
+   },
+   {
+    "arrival_date": "2026-11-12",
+    "item_id": 6,
+    "markdowns": [
+     false,
+     false,
+     false,
+     false,
+     false,
+     false,
+     false,
+     false,
+     false,
+     false,
+     false,
+     false,
+     false,
+     false,
+     false,
+     false,
+     false,
+     false,
+     false,
+     false,
+     false,
+     false,
+     false,
+     false,
+     false,
+     false
+    ],
+    "name": "=1+1",
+    "price": null,
+    "prices": [
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null
+    ],
+    "stock_left": 0
+   },
+   {
+    "arrival_date": "2026-11-10",
+    "item_id": 3,
+    "markdowns": [
+     false,
+     false,
+     false,
+     false,
+     false,
+     false,
+     false,
+     false,
+     false,
+     false,
+     false,
+     false,
+     false,
+     false,
+     false,
+     false,
+     false,
+     false,
+     false,
+     false,
+     false,
+     false,
+     false,
+     false,
+     false,
+     false
+    ],
+    "name": "Denim jacket",
+    "price": null,
+    "prices": [
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null
+    ],
+    "stock_left": 0
+   },
+   {
+    "arrival_date": "2026-11-02",
+    "item_id": 2,
+    "markdowns": [
+     false,
+     false,
+     false,
+     false,
+     false,
+     false,
+     false,
+     false,
+     false,
+     false,
+     false,
+     false,
+     false,
+     false,
+     false,
+     false,
+     false,
+     false,
+     false,
+     false,
+     false,
+     false,
+     false,
+     false,
+     false,
+     false
+    ],
+    "name": "Floral dress",
+    "price": null,
+    "prices": [
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null
+    ],
+    "stock_left": 0
+   },
+   {
+    "arrival_date": "2026-11-09",
+    "item_id": 5,
+    "markdowns": [
+     false,
+     false,
+     false,
+     false,
+     false,
+     false,
+     false,
+     false,
+     false,
+     false,
+     false,
+     false,
+     false,
+     false,
+     false,
+     false,
+     false,
+     false,
+     false,
+     false,
+     false,
+     false,
+     false,
+     false,
+     false,
+     false
+    ],
+    "name": "Scarf",
+    "price": null,
+    "prices": [
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null
+    ],
+    "stock_left": 0
+   },
+   {
+    "arrival_date": "2026-11-04",
+    "item_id": 4,
+    "markdowns": [
+     false,
+     false,
+     false,
+     true,
+     false,
+     false,
+     true,
+     false,
+     false,
+     true,
+     false,
+     false,
+     true,
+     false,
+     true,
+     false,
+     false,
+     false,
+     false,
+     false,
+     false,
+     false,
+     false,
+     false,
+     false,
+     false
+    ],
+    "name": "Tee",
+    "price": 10,
+    "prices": [
+     125,
+     125,
+     125,
+     100,
+     100,
+     100,
+     75,
+     75,
+     75,
+     50,
+     50,
+     50,
+     25,
+     25,
+     10,
+     10,
+     10,
+     10,
+     10,
+     10,
+     10,
+     10,
+     10,
+     10,
+     10,
+     10
+    ],
+    "stock_left": 11
+   }
+  ],
+  "outlook_days": [
+   "2026-12-02",
+   "2026-12-03",
+   "2026-12-04",
+   "2026-12-05",
+   "2026-12-07",
+   "2026-12-08",
+   "2026-12-09",
+   "2026-12-10",
+   "2026-12-11",
+   "2026-12-12",
+   "2026-12-14",
+   "2026-12-15",
+   "2026-12-16",
+   "2026-12-17",
+   "2026-12-18",
+   "2026-12-19",
+   "2026-12-21",
+   "2026-12-22",
+   "2026-12-23",
+   "2026-12-24",
+   "2026-12-25",
+   "2026-12-26",
+   "2026-12-28",
+   "2026-12-29",
+   "2026-12-30",
+   "2026-12-31"
+  ],
+  "price_list": [
+   {
+    "arrival_date": "2026-11-16",
+    "arrival_price": 50,
+    "batch_num": 1,
+    "initial_inventory": 3,
+    "item_id": 7,
+    "name": "<img src=x onerror=alert(1)>",
+    "next_price": null,
+    "next_reason": "Sold out",
+    "price": null,
+    "sold": 3,
+    "start_date": "2026-11-16",
+    "status": "Sold out",
+    "stock_left": 0,
+    "suggested_price": 0.0
+   },
+   {
+    "arrival_date": "2026-11-12",
+    "arrival_price": 75,
+    "batch_num": 1,
+    "initial_inventory": 8,
+    "item_id": 6,
+    "name": "=1+1",
+    "next_price": null,
+    "next_reason": "Sold out",
+    "price": null,
+    "sold": 8,
+    "start_date": "2026-11-12",
+    "status": "Sold out",
+    "stock_left": 0,
+    "suggested_price": 0.0
+   },
+   {
+    "arrival_date": "2026-11-10",
+    "arrival_price": 450,
+    "batch_num": 2,
+    "initial_inventory": 6,
+    "item_id": 3,
+    "name": "Denim jacket",
+    "next_price": null,
+    "next_reason": "Sold out",
+    "price": null,
+    "sold": 6,
+    "start_date": "2026-11-10",
+    "status": "Sold out",
+    "stock_left": 0,
+    "suggested_price": 0.0
+   },
+   {
+    "arrival_date": "2026-11-02",
+    "arrival_price": 300,
+    "batch_num": 1,
+    "initial_inventory": 20,
+    "item_id": 2,
+    "name": "Floral dress",
+    "next_price": null,
+    "next_reason": "Sold out",
+    "price": null,
+    "sold": 20,
+    "start_date": "2026-11-02",
+    "status": "Sold out",
+    "stock_left": 0,
+    "suggested_price": 0.0
+   },
+   {
+    "arrival_date": "2026-11-09",
+    "arrival_price": 200,
+    "batch_num": 1,
+    "initial_inventory": 12,
+    "item_id": 5,
+    "name": "Scarf",
+    "next_price": null,
+    "next_reason": "Sold out",
+    "price": null,
+    "sold": 12,
+    "start_date": "2026-11-09",
+    "status": "Sold out",
+    "stock_left": 0,
+    "suggested_price": 0.0
+   },
+   {
+    "arrival_date": "2026-11-04",
+    "arrival_price": 100,
+    "batch_num": 1,
+    "initial_inventory": 30,
+    "item_id": 4,
+    "name": "Tee",
+    "next_price": 10,
+    "next_reason": "At floor",
+    "price": 10,
+    "sold": 19,
+    "start_date": "2026-11-04",
+    "status": null,
+    "stock_left": 11,
+    "suggested_price": 36.67
+   }
+  ],
+  "report_date": "2026-12-01"
+ },
+ "today": "2026-12-01"
+}

@@ -16,7 +16,7 @@
   /* palette */
   --white: #ffffff;
   --mist: #f8fafc;          /* sidebar, table heads, "not on sale" cells */
-  --grey-100: #f2f4f7;      /* segmented track, neutral pills, empty bars */
+  --grey-100: #f2f4f7;      /* segmented track, neutral pills, empty bars, sold-out inventory rows */
   --line: #e4e7ec;          /* borders and dividers */
   --line-strong: #d0d5dd;   /* input borders, the line before each Monday */
   --grey-500: #667085;      /* secondary text */

@@ -6,7 +6,7 @@
 ; %LOCALAPPDATA%\EasyFit Pricing and is never touched by installing, updating or uninstalling.
 
 #ifndef AppVersion
-  #define AppVersion "1.0.2"
+  #define AppVersion "1.1.0"
 #endif
 #define AppName "EasyFit Pricing"
 #define AppExe "EasyFit Pricing.exe"

@@ -9,6 +9,7 @@ __pycache__/
 
 # Local SQLite databases, backups, and temp files
 *.db
+!tests/fixtures/*.db
 *.db-journal
 *.db-wal
 *.tmp

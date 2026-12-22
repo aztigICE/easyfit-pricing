@@ -74,6 +74,68 @@ def test_only_public_methods_are_endpoints(api):
     assert not any(name.startswith("_") for name in eps)
 
 
+# ---------------------------------------------------------------- cost and bale
+
+def test_add_arrival_with_and_without_cost_and_bale(api):
+    plain = add(api, "Tee", 5, "2026-11-02", 100)
+    full = ok(api.add_arrival("Dress", 5, "2026-11-02", 200, 1500, "Bale A"))
+    named = ok(api.add_arrival("Cap", 5, "2026-11-02", 100, cost=0, bale_name="  bale  a "))
+    rows = {r["name"]: r for r in ok(api.get_items())["rows"]}
+    assert (rows["Tee"]["cost"], rows["Tee"]["bale_name"]) == (None, None)
+    assert (rows["Dress"]["cost"], rows["Dress"]["bale_name"]) == (1500, "Bale A")
+    assert (rows["Cap"]["cost"], rows["Cap"]["bale_name"]) == (0, "Bale A")
+    assert {plain["batch_id"], full["batch_id"], named["batch_id"]} == \
+        {r["arrivals"][0]["batch_id"] for r in rows.values()}
+
+
+def test_cost_and_bale_errors_are_returned(api):
+    assert "whole number" in api.add_arrival("Tee", 5, "2026-11-02", 100, "12.5", None)["error"]
+    assert "between 0" in api.add_arrival("Tee", 5, "2026-11-02", 100, -5, None)["error"]
+    assert "60 characters" in api.add_arrival("Tee", 5, "2026-11-02", 100, None, "b" * 61)["error"]
+    assert "control characters" in api.add_arrival("Tee", 5, "2026-11-02", 100, None, "a\x00b")["error"]
+    assert ok(api.get_items())["rows"] == []
+    assert "no longer exists" in api.update_arrival_details(999, 1, "x")["error"]
+
+
+def test_items_list_every_arrival_and_count_missing_details(api, clock):
+    first = add(api, "Tee", 2, "2026-11-02", 100)
+    ok(api.save_daily("2026-11-02", [{"batch_id": first["batch_id"], "pieces_sold": 2}]))  # sold out
+    add(api, "Tee", 5, "2026-11-03", 125)
+    ok(api.add_arrival("Cap", 5, "2026-11-02", 100, None, "Bale A"))  # one field is enough
+    items = ok(api.get_items())
+    assert items["missing_details"] == 2
+    tee = next(r for r in items["rows"] if r["name"] == "Tee")
+    assert [(a["batch_num"], a["cost"], a["bale_name"], a["sold_out"]) for a in tee["arrivals"]] == \
+        [(1, None, None, True), (2, None, None, False)]
+    assert set(tee["arrivals"][0]) >= {"batch_id", "batch_num", "arrival_date", "initial_inventory", "arrival_price"}
+    ok(api.update_arrival_details(first["batch_id"], 0, None))
+    assert ok(api.get_items())["missing_details"] == 1
+
+
+def test_update_arrival_details_and_list_bale_names(api):
+    a = add(api, "Tee", 5, "2026-11-02", 100)
+    b = add(api, "Cap", 5, "2026-11-02", 100)
+    assert ok(api.list_bale_names()) == {"names": []}
+    assert ok(api.update_arrival_details(a["batch_id"], 800, "Mixed tops")) == \
+        {"ok": True, "batch_id": a["batch_id"], "cost": 800, "bale_name": "Mixed tops"}
+    assert ok(api.update_arrival_details(b["batch_id"], None, " MIXED  tops"))["bale_name"] == "Mixed tops"
+    ok(api.add_arrival("Dress", 5, "2026-11-02", 100, None, "apparel"))
+    assert ok(api.list_bale_names()) == {"names": ["apparel", "Mixed tops"]}
+
+
+@pytest.mark.parametrize("text", ["<img src=x onerror=alert(1)>", "=1+1", "Bale 'A'; DROP TABLE batches; --"])
+def test_bale_names_are_stored_and_returned_literally(api, text):
+    r = ok(api.add_arrival("Tee", 5, "2026-11-02", 100, None, text))
+    assert ok(api.list_bale_names())["names"] == [text]
+    assert ok(api.get_items())["rows"][0]["bale_name"] == text
+    assert ok(api.update_arrival_details(r["batch_id"], 1, text))["bale_name"] == text
+
+
+def test_new_endpoints_are_exposed(api):
+    eps = main.public_endpoints(api)
+    assert {"list_bale_names", "update_arrival_details"} <= set(eps)
+
+
 # ---------------------------------------------------------------- daily sales
 
 def test_daily_rows_and_live_fields(api, clock):
@@ -308,14 +370,86 @@ def test_report_preview_and_download(api, clock):
     by_price = ok(api.get_report_preview(None, "price", "desc"))
     assert [r["name"] for r in by_price["sheet_rows"]] == ["Alpha", "=1+1"]
     wb = _wb_from(ok(api.download_report()))
-    assert wb.sheetnames == ["Price list", "Price history", "Price outlook"]
+    price_sheets = ["Price list", "Price history", "Price outlook"]
+    assert wb.sheetnames == [*price_sheets, "Inventory & sales", "Arrival history"]
     ws = wb["Price list"]
     assert [ws.cell(r, 1).value for r in (3, 4)] == ["=1+1", "Alpha"]  # name sort, "=" before "A"
     assert ws.cell(3, 1).data_type == "s"
     wb2 = _wb_from(ok(api.download_report(None, "price", "desc")))
     assert wb2["Price list"].cell(3, 1).value == "Alpha"
-    for name in wb2.sheetnames:
+    for name in price_sheets:
         assert [wb2[name].cell(r, 1).value for r in (3, 4)] == ["Alpha", "=1+1"]
+    assert [wb2["Inventory & sales"].cell(r, 2).value for r in (5, 6)] == ["Alpha", "=1+1"]
+    assert [c.value for c in wb2["Arrival history"]["A"] if c.value in ("Alpha", "=1+1")] == ["Alpha", "=1+1"]
+
+
+# ---------------------------------------------------------------- inventory & sales
+
+def _sell(api, day, name, pieces):
+    row = next(r for r in ok(api.get_daily(day))["rows"] if r["name"] == name)
+    ok(api.save_daily(day, [{"batch_id": row["batch_id"], "pieces_sold": pieces}]))
+
+
+def test_inventory_agrees_with_items_and_the_price_list(api, clock):
+    ok(api.add_arrival("Dress", 10, "2026-11-02", 300, cost=0, bale_name="Wh Mix"))
+    add(api, "Caps", 3, "2026-11-02", 100)
+    _sell(api, "2026-11-02", "Dress", 4)
+    clock.today = d(1)
+    inv = ok(api.get_inventory())
+    assert inv["as_of"] == "2026-11-03" and [r["name"] for r in inv["rows"]] == ["Caps", "Dress"]
+    items = {r["name"]: r for r in ok(api.get_items())["rows"]}
+    prices = {r["name"]: r for r in api._report_data(None)["price_list"]}
+    for r in inv["rows"]:
+        it, pl = items[r["name"]], prices[r["name"]]
+        assert (r["price"], r["stock_left"], r["sold"]) == (it["price"], it["stock_left"], it["sold"])
+        assert (r["price"], r["stock_left"], r["sold"]) == (pl["price"], pl["stock_left"], pl["sold"])
+        assert r["suggested_price"] == it["suggested_price"]
+        assert {k: r[k] for k in r["rows"][-1]} == r["rows"][-1]  # summary row = latest history row
+    dress = inv["rows"][1]
+    assert (dress["cost"], dress["bale_name"]) == (0, "Wh Mix")
+    assert (inv["rows"][0]["cost"], inv["rows"][0]["bale_name"]) == (None, None)
+
+
+def test_long_sold_out_items_stay_in_the_inventory_views_only(api, clock):
+    add(api, "Old", 1, "2026-11-02", 50)
+    _sell(api, "2026-11-02", "Old", 1)
+    clock.today = d(400)
+    assert ok(api.get_items())["rows"] == [] and ok(api.bootstrap())["has_items"] is False
+    preview = ok(api.get_report_preview())
+    assert preview["items"] == 0 and preview["inventory_items"] == 1
+    rows = ok(api.get_inventory())["rows"]
+    assert [(r["name"], r["active"], r["end_date"]) for r in rows] == [("Old", False, "2026-11-02")]
+    wb = _wb_from(ok(api.download_report()))
+    assert wb["Price list"].cell(3, 1).value is None and wb["Inventory & sales"]["B5"].value == "Old"
+
+
+def test_inventory_on_sunday_and_with_an_empty_shop(api, clock):
+    assert ok(api.get_inventory())["rows"] == []
+    assert ok(api.get_report_preview())["inventory_items"] == 0
+    add(api, "Tee", 5, "2026-11-02", 100)
+    clock.today = date(2026, 11, 8)
+    inv = ok(api.get_inventory())
+    assert (inv["today"], inv["as_of"]) == ("2026-11-08", "2026-11-09")
+    assert inv["rows"][0]["price"] == ok(api.get_items())["rows"][0]["price"]
+
+
+def test_inventory_shows_a_restock_that_is_waiting(api):
+    add(api, "Tee", 5, "2026-11-02", 100)
+    add(api, "Tee", 8, "2026-11-02", 200)
+    row = ok(api.get_inventory())["rows"][0]
+    assert row["batch_num"] == 1 and len(row["rows"]) == 1
+    assert [(w["batch_num"], w["initial_inventory"], w["tentative"]) for w in row["waiting"]] == [(2, 8, True)]
+
+
+def test_past_report_only_counts_sales_up_to_that_day(api, clock):
+    add(api, "Tee", 5, "2026-11-02", 100)
+    _sell(api, "2026-11-02", "Tee", 1)
+    _sell(api, "2026-11-04", "Tee", 4)
+    clock.today = d(10)
+    ws = _wb_from(ok(api.download_report("2026-11-03")))["Inventory & sales"]
+    assert [ws.cell(5, c).value for c in (3, 5, 6)] == [5, 4, 1]
+    ws = _wb_from(ok(api.download_report()))["Inventory & sales"]
+    assert [ws.cell(5, c).value for c in (3, 5, 6)] == [5, 0, 5] and ws["D5"].value.date() == date(2026, 11, 4)
 
 
 def test_save_report_with_dialog_and_open_folder(store, clock, tmp_path):

@@ -43,6 +43,10 @@ function range(from, to, days) {
 
 function render() {
   clear(root);
+  if (!preview.items && !preview.inventory_items) {
+    root.append(pageHead("Excel report", "Nothing to show until the first arrival is added."), ctx.noItems());
+    return;
+  }
   const sort = loadSort("items");
   const sortMeta = SORT_KEYS.find((k) => k.key === sort.key);
   const input = h("input", { class: "nb-input", type: "date", value: preview.report_date, "aria-label": "Report date" });
@@ -56,17 +60,19 @@ function render() {
     reportDate = input.value;
     load();
   });
-  const download = h("button", { type: "button", class: "nb-btn nb-btn-lg nb-btn-block", disabled: !preview.items, onclick: () => doDownload(download) },
+  const download = h("button", { type: "button", class: "nb-btn nb-btn-lg nb-btn-block", onclick: () => doDownload(download) },
     icon("exportDown", 18), "Download Excel report");
   const sheets = [
     ["1", "blue", "Price list", `Every item's price on ${fmtDay(preview.report_date)}, stock, suggested price, and the next price with its reason.`],
     ["2", "red", "Price history", "Daily prices over the past month. Red cells are markdowns."],
     ["3", "grey", "Price outlook", "Expected prices for the next month if nothing more sells."],
+    ["4", "grey", "Inventory & sales", "Each item's latest arrival: stock, sales %, days, cost and bale. Grey rows have sold out or were closed. Pink means 30% or more has sold."],
+    ["5", "grey", "Arrival history", "Every arrival of every item, oldest first, including items no longer on the price list."],
   ];
   const following = reportDate === null || reportDate === ctx.today;
 
   root.append(
-    pageHead("Excel report", "A printable workbook of today's prices, the past month and the month ahead.",
+    pageHead("Excel report", "A printable workbook of prices, the month ahead, and how every arrival has sold.",
       h("div", { class: "date-control" },
         following ? null : h("button", { type: "button", class: "nb-btn nb-btn-secondary", onclick: () => { reportDate = null; load(); } }, "Back to today"),
         field("Report date", input, note))),
@@ -76,16 +82,16 @@ function render() {
           h("span", { class: "file-icon", "aria-hidden": "true" }, icon("file", 22)),
           h("div", null,
             h("div", { class: "file-title" }, preview.filename),
-            h("div", { class: "file-sub" }, "3 sheets · landscape · one page wide"))),
+            h("div", { class: "file-sub" }, "5 sheets · landscape · one page wide"))),
         h("div", { class: "nb-card-body" },
           h("dl", { class: "dl" },
             h("dt", null, "Report date"), h("dd", null, fmtDay(preview.report_date, true)),
-            h("dt", null, "Items"), h("dd", null, plural(preview.items, "item")),
+            h("dt", null, "On the price list"), h("dd", null, plural(preview.items, "item")),
+            h("dt", null, "In the inventory sheets"), h("dd", null, plural(preview.inventory_items, "item")),
             h("dt", null, "Past month"), h("dd", null, range(preview.history_from, preview.history_to, preview.history_days)),
             h("dt", null, "Next month"), h("dd", null, range(preview.outlook_from, preview.outlook_to, preview.outlook_days)),
             h("dt", null, "Expected markdowns"), h("dd", null, h("span", { class: preview.outlook_markdowns ? "count" : "" }, int(preview.outlook_markdowns))),
             h("dt", null, "Order"), h("dd", null, `Same as Items · ${sortMeta.label}, ${sortMeta[sort.dir]}`)),
-          preview.items ? null : h("div", { class: "nb-alert nb-tone-neutral" }, "No items to report yet."),
           download)),
       h("section", { class: "inside", "aria-labelledby": "inside-title" },
         h("h2", { id: "inside-title" }, "What's inside"),
@@ -111,7 +117,8 @@ function sheetPreview() {
         h("th", { scope: "col", class: "r" }, "Stock"), h("th", { scope: "col", class: "r" }, "Next"))),
       h("tbody", null, body)),
     h("div", { class: "sheet-tabs", "aria-hidden": "true" },
-      h("span", { class: "on" }, "Price list"), h("span", null, "Price history"), h("span", null, "Price outlook")));
+      h("span", { class: "on" }, "Price list"), h("span", null, "Price history"), h("span", null, "Price outlook"),
+      h("span", null, "Inventory & sales"), h("span", null, "Arrival history")));
 }
 
 async function doDownload(btn) {

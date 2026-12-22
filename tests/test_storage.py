@@ -24,7 +24,7 @@ def rows(store, table):
 # ---------------------------------------------------------------- schema
 
 def test_new_database_is_empty_with_schema_and_pragmas(store):
-    assert store.conn.execute("PRAGMA user_version").fetchone()[0] == 1
+    assert store.conn.execute("PRAGMA user_version").fetchone()[0] == storage.SCHEMA_VERSION
     assert store.conn.execute("PRAGMA foreign_keys").fetchone()[0] == 1
     assert store.conn.execute("PRAGMA synchronous").fetchone()[0] == 2  # FULL
     tables = {r[0] for r in store.conn.execute("SELECT name FROM sqlite_master WHERE type='table'")}
@@ -149,6 +149,109 @@ def test_restock_with_stock_left_stays_unlocked_until_sold_out(store):
     b1, b2 = batches_of(store, r["item_id"])
     assert b1["sold_out_date"] == d(1)
     assert b2["locked_start_date"] == d(2)
+
+
+# ---------------------------------------------------------------- cost and bale
+
+def _details(store, batch_id):
+    r = store.conn.execute("SELECT cost, bale_name FROM batches WHERE id = ?", (batch_id,)).fetchone()
+    return r["cost"], r["bale_name"]
+
+
+def test_arrival_details_are_optional_and_empty_is_not_zero(store):
+    plain = store.add_arrival("Tee", 5, "2026-11-02", 100)
+    free = store.add_arrival("Cap", 5, "2026-11-02", 100, cost=0, bale_name="")
+    full = store.add_arrival("Dress", 5, "2026-11-02", 100, cost="1500", bale_name="  Bale   A ")
+    assert _details(store, plain["batch_id"]) == (None, None)
+    assert _details(store, free["batch_id"]) == (0, None)
+    assert _details(store, full["batch_id"]) == (1500, "Bale A")
+    loaded = {i["name"]: i["batches"][0] for i in store.load_items()}
+    assert (loaded["Tee"]["cost"], loaded["Tee"]["bale_name"]) == (None, None)
+    assert (loaded["Dress"]["cost"], loaded["Dress"]["bale_name"]) == (1500, "Bale A")
+
+
+@pytest.mark.parametrize("cost, msg", [
+    (-1, "between 0 and 100,000,000"), (100_000_001, "between 0 and 100,000,000"),
+    (12.5, "whole number"), ("12.50", "whole number"), ("abc", "whole number"), (True, "whole number"),
+])
+def test_cost_validation(store, cost, msg):
+    with pytest.raises(ValidationError, match=msg):
+        store.add_arrival("Tee", 5, "2026-11-02", 100, cost=cost)
+    assert store.load_items() == []
+
+
+def test_cost_limits_accepted(store):
+    a = store.add_arrival("Tee", 5, "2026-11-02", 100, cost=100_000_000)
+    b = store.add_arrival("Cap", 5, "2026-11-02", 100, cost=12.0)
+    assert _details(store, a["batch_id"])[0] == 100_000_000
+    assert _details(store, b["batch_id"])[0] == 12
+
+
+@pytest.mark.parametrize("bale, msg", [
+    ("x" * 61, "60 characters"), ("Bale\x07A", "control characters"), ("Bale\nA", "control characters"),
+    ("Bale\tA", "control characters"), ("Bale\x7fA", "control characters"), (42, "text"),
+])
+def test_bale_name_validation(store, bale, msg):
+    with pytest.raises(ValidationError, match=msg):
+        store.add_arrival("Tee", 5, "2026-11-02", 100, bale_name=bale)
+    assert store.load_items() == []
+
+
+def test_bale_names_reuse_the_first_spelling(store):
+    a = store.add_arrival("Tee", 5, "2026-11-02", 100, bale_name="Bale A")
+    b = store.add_arrival("Cap", 5, "2026-11-02", 100, bale_name="  bale   a ")
+    c = store.add_arrival("Dress", 5, "2026-11-02", 100, bale_name="BALE A")
+    assert {_details(store, r["batch_id"])[1] for r in (a, b, c)} == {"Bale A"}
+    assert store.list_bale_names() == ["Bale A"]
+
+
+def test_list_bale_names_sorted_a_to_z(store):
+    for n, bale in enumerate(["mixed tops", "Bale B", None, "apparel 1", "bale b"]):
+        store.add_arrival(f"Item {n}", 5, "2026-11-02", 100, bale_name=bale)
+    assert store.list_bale_names() == ["apparel 1", "Bale B", "mixed tops"]
+
+
+def test_update_arrival_details_changes_only_those_fields(store):
+    item_id, batch_id = _item(store, inv=2)
+    store.save_sales([(batch_id, d(0), 1), (batch_id, d(1), 1)])  # sold out
+    before = dict(store.conn.execute("SELECT * FROM batches WHERE id = ?", (batch_id,)).fetchone())
+    sales = store.conn.execute("SELECT * FROM daily_sales ORDER BY id").fetchall()
+    result = store.update_arrival_details(batch_id, "250", " Bale  C ")
+    assert result == {"batch_id": batch_id, "cost": 250, "bale_name": "Bale C"}
+    after = dict(store.conn.execute("SELECT * FROM batches WHERE id = ?", (batch_id,)).fetchone())
+    assert {k: v for k, v in after.items() if k not in ("cost", "bale_name")} == \
+        {k: v for k, v in before.items() if k not in ("cost", "bale_name")}
+    assert [tuple(r) for r in store.conn.execute("SELECT * FROM daily_sales ORDER BY id")] == [tuple(r) for r in sales]
+    # Clearing puts both back to "not entered".
+    store.update_arrival_details(batch_id, None, "")
+    assert _details(store, batch_id) == (None, None)
+
+
+def test_update_arrival_details_on_a_hidden_item(store, clock):
+    _, batch_id = _item(store, inv=1)
+    store.save_sales([(batch_id, d(0), 1)])
+    clock.advance(90)
+    assert store.visible_items() == []
+    store.update_arrival_details(batch_id, 99, "Old bale")
+    assert _details(store, batch_id) == (99, "Old bale")
+
+
+def test_update_arrival_details_errors(store):
+    _, batch_id = _item(store)
+    with pytest.raises(ValidationError, match="no longer exists"):
+        store.update_arrival_details(batch_id + 99, 1, "x")
+    with pytest.raises(ValidationError, match="whole number"):
+        store.update_arrival_details(batch_id, "1.5", "x")
+    assert _details(store, batch_id) == (None, None)
+
+
+def test_the_only_arrival_using_a_bale_can_change_its_spelling(store):
+    a = store.add_arrival("Tee", 5, "2026-11-02", 100, bale_name="bale a")
+    store.update_arrival_details(a["batch_id"], None, "Bale A")
+    assert _details(store, a["batch_id"])[1] == "Bale A"
+    b = store.add_arrival("Cap", 5, "2026-11-02", 100, bale_name="BALE a")
+    store.update_arrival_details(a["batch_id"], None, "BALE A")  # Cap still uses "Bale A"
+    assert {_details(store, a["batch_id"])[1], _details(store, b["batch_id"])[1]} == {"Bale A"}
 
 
 # ---------------------------------------------------------------- sales

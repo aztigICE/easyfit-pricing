@@ -17,6 +17,7 @@ from datetime import date, timedelta
 from decimal import Decimal
 from pathlib import Path
 
+import analysis
 import pricing
 import reports
 import storage
@@ -123,6 +124,8 @@ class Api:
 
     @staticmethod
     def _decide_after(row: dict, t: pricing.BatchTimeline) -> tuple[int | None, str]:
+        if row["date"] == t.closed_date and row["stock_left"] > 0:
+            return None, pricing.REASON_CLOSED
         return pricing.decide_next(row["price"], row["days_at_price"], t.arrival_price,
                                    t.initial_inventory, row["sold_to_date"])
 
@@ -130,7 +133,8 @@ class Api:
         """Price/sales for a locked batch on ``d`` (ignoring any tentative successor)."""
         if b["locked_start_date"] is None or d < b["locked_start_date"]:
             return None
-        if b["sold_out_date"] is not None and d > b["sold_out_date"]:
+        last_day = b["sold_out_date"] or b["closed_date"]
+        if last_day is not None and d > last_day:
             return None
         for row in rep.days:
             if row["date"] == d:
@@ -158,6 +162,9 @@ class Api:
             if cur.sold_out_date is not None and cur.sold_out_date < pd:
                 status = "Sold out"
                 next_price, next_reason = None, pricing.REASON_SOLD_OUT
+            elif cur.closed_date is not None and cur.closed_date < pd:
+                status = "Closed"
+                next_price, next_reason = None, pricing.REASON_CLOSED
             else:
                 status = f"On sale {cur.start_date:%a} {cur.start_date.day} {cur.start_date:%b}"
                 next_price, next_reason = cur.arrival_price, pricing.REASON_HOLD
@@ -238,9 +245,10 @@ class Api:
                 if b["locked_start_date"] is None:
                     continue
                 rep = pricing.replay_batch(b["arrival_price"], b["initial_inventory"],
-                                           b["locked_start_date"], b["sales"], today)
+                                           b["locked_start_date"], b["sales"], today, b["closed_date"])
                 missing.update(r["date"] for r in rep.days if not r["has_entry"] and r["date"] <= yesterday)
-                if b["locked_start_date"] <= d and (b["sold_out_date"] is None or b["sold_out_date"] >= d):
+                last_day = b["sold_out_date"] or b["closed_date"]
+                if b["locked_start_date"] <= d and (last_day is None or last_day >= d):
                     chosen = (b, rep)
             if out["closed"] or chosen is None:
                 continue
@@ -277,6 +285,7 @@ class Api:
                 "pieces_sold": b["sales"].get(d),
                 "has_entry": d in b["sales"],
                 "stock_left": inv - sold_before - b["sales"].get(d, 0),
+                "closing": b["closed_date"] == d,
             })
         ordered = sorted(missing, reverse=True)
         out["unentered"] = ordered[:3]
@@ -297,13 +306,41 @@ class Api:
 
     # ------------------------------------------------------------ items
 
+    def _arrival_details(self, item: dict, tl: list[pricing.BatchTimeline]) -> list[dict]:
+        """Every arrival of an item: its cost and bale, and whether it can be closed or reopened."""
+        today = self._today()
+        out = []
+        for i, (b, t) in enumerate(zip(item["batches"], tl)):
+            start = b["locked_start_date"]
+            ended = t.ended_date is not None
+            can_close = start is not None and start <= today and not ended
+            first, last = self._store.last_day_range(b, today) if can_close else (None, None)
+            out.append({
+                "batch_id": b["id"], "batch_num": b["batch_num"], "arrival_date": b["arrival_date"],
+                "initial_inventory": b["initial_inventory"], "arrival_price": b["arrival_price"],
+                "stock_left": t.replay.stock_left,
+                "sold_out": t.sold_out_date is not None, "closed_date": b["closed_date"],
+                "can_close": can_close, "close_from": first, "close_to": last,
+                "can_reopen": b["closed_date"] is not None and t.sold_out_date is None
+                and self._store.newer_batch_in_use(item["batches"], i) is None,
+                "cost": b["cost"], "bale_name": b["bale_name"],
+            })
+        return out
+
     @endpoint()
     def get_items(self) -> dict:
         rows = []
+        missing = 0
         for item in self._visible():
-            rows.append(self._item_row(item, self._timeline(item)))
+            tl = self._timeline(item)
+            row = self._item_row(item, tl)
+            arrivals = self._arrival_details(item, tl)
+            current = next(a for a in arrivals if a["batch_id"] == row["batch_id"])
+            row.update(cost=current["cost"], bale_name=current["bale_name"], arrivals=arrivals)
+            missing += sum(1 for a in arrivals if a["cost"] is None and a["bale_name"] is None)
+            rows.append(row)
         return {"rows": pricing.sort_rows(rows), "names": self._store.all_names(),
-                "today": self._today(), "price_date": self._price_date()}
+                "today": self._today(), "price_date": self._price_date(), "missing_details": missing}
 
     def _arrival_preview(self, name, arrival_date) -> dict:
         name = storage.clean_name(name)
@@ -322,10 +359,12 @@ class Api:
         prev = tl[-1]
         info = {"is_restock": True, "name": item["name"], "arrival_date": arrival, "shifted": shifted,
                 "batch_num": last["batch_num"] + 1}
-        if prev.sold_out_date is not None:
-            start = max(arrival, pricing.next_selling_day(prev.sold_out_date))
+        if prev.ended_date is not None:
+            start = max(arrival, pricing.next_selling_day(prev.ended_date))
+            how = f"was closed on {fmt_day(prev.closed_date)}" if prev.closed_date else \
+                f"sold out on {fmt_day(prev.sold_out_date)}"
             info.update(prev_sold_out=True, start_date=start, message=(
-                f"{item['name']} batch {prev.batch_num} sold out on {fmt_day(prev.sold_out_date)}. "
+                f"{item['name']} batch {prev.batch_num} {how}. "
                 f"The new batch goes on sale {fmt_day(start)} at its own arrival price."))
         else:
             hypothetical = item["batches"] + [{
@@ -340,7 +379,8 @@ class Api:
                 f"{prev.batch_num} left. The new batch is planned to go on sale around {fmt_day(start)}, "
                 f"after the old stock reaches ₱10"
                 + (f" ({fmt_day(floor)})" if floor else "") +
-                ". That date moves forward one selling day at a time until the old stock sells out."))
+                ". That date moves forward one selling day at a time until the old stock sells out. "
+                "If you're done with the old stock, use Close arrival in the item's menu to start the new batch sooner."))
         return info
 
     @endpoint()
@@ -348,9 +388,26 @@ class Api:
         return self._arrival_preview(name, arrival_date)
 
     @endpoint()
-    def add_arrival(self, name, initial_inventory, arrival_date, arrival_price) -> dict:
-        result = self._store.add_arrival(name, initial_inventory, arrival_date, arrival_price)
+    def add_arrival(self, name, initial_inventory, arrival_date, arrival_price, cost=None, bale_name=None) -> dict:
+        result = self._store.add_arrival(name, initial_inventory, arrival_date, arrival_price,
+                                         cost=cost, bale_name=bale_name)
         return {"ok": True, **result}
+
+    @endpoint()
+    def list_bale_names(self) -> dict:
+        return {"names": self._store.list_bale_names()}
+
+    @endpoint()
+    def update_arrival_details(self, batch_id, cost, bale_name) -> dict:
+        return {"ok": True, **self._store.update_arrival_details(batch_id, cost, bale_name)}
+
+    @endpoint()
+    def close_arrival(self, batch_id, last_day=None) -> dict:
+        return {"ok": True, **self._store.close_arrival(batch_id, last_day)}
+
+    @endpoint()
+    def reopen_arrival(self, batch_id) -> dict:
+        return {"ok": True, **self._store.reopen_arrival(batch_id)}
 
     @endpoint()
     def rename_item(self, item_id, new_name) -> dict:
@@ -413,8 +470,9 @@ class Api:
             for d in days:
                 idx = pricing.active_batch_index(tl, d)
                 if idx is None:
-                    started = any(t.start_date <= d for t in tl)
-                    cells.append({"state": "sold_out" if started else "before"})
+                    started = [t for t in tl if t.start_date <= d]
+                    state = "before" if not started else "closed" if started[-1].sold_out_date is None else "sold_out"
+                    cells.append({"state": state})
                     continue
                 t = tl[idx]
                 r = t.day_on(d)
@@ -555,6 +613,33 @@ class Api:
         return {"days": days, "end_date": end, "earliest": earliest, "today": today,
                 "rows": pricing.sort_rows(rows)}
 
+    # ------------------------------------------------------------ inventory & sales
+
+    def _inventory_rows(self, as_of: date) -> list[dict]:
+        """Every item's latest arrival as of ``as_of``, with its full arrival history.
+
+        Unlike the price pages, items hidden by the 60-day rule are included:
+        this is the record of what past arrivals did.
+        """
+        rows = []
+        for item in self._store.load_items():
+            result = analysis.item_analysis(item, as_of, self._today())
+            if result is not None:
+                rows.append({"item_id": item["id"], "name": item["name"], **result["rows"][-1], **result})
+        return rows
+
+    @staticmethod
+    def _sort_inventory(rows: list[dict], sort_key="name", sort_dir=None) -> list[dict]:
+        keys = [{"item_id": r["item_id"], "name": r["name"], "stock_left": r["stock_left"], "price": r["price"],
+                 "arrival_date": r["arrival_date"].isoformat()} for r in rows]
+        by_id = {r["item_id"]: r for r in rows}
+        return [by_id[k["item_id"]] for k in pricing.sort_rows(keys, sort_key, sort_dir)]
+
+    @endpoint()
+    def get_inventory(self) -> dict:
+        as_of = self._price_date()
+        return {"today": self._today(), "as_of": as_of, "rows": self._sort_inventory(self._inventory_rows(as_of))}
+
     # ------------------------------------------------------------ Excel report
 
     def _report_data(self, report_day, sort_key="name", sort_dir=None) -> dict:
@@ -575,6 +660,8 @@ class Api:
                 status = None
             elif t.sold_out_date is not None and t.sold_out_date < rd:
                 price, next_price, reason, status = None, None, pricing.REASON_SOLD_OUT, "Sold out"
+            elif t.closed_date is not None and t.closed_date < rd:
+                price, next_price, reason, status = None, None, pricing.REASON_CLOSED, "Closed"
             else:
                 price, next_price, reason = None, t.arrival_price, pricing.REASON_HOLD
                 status = f"On sale {t.start_date:%d %b}"
@@ -617,7 +704,8 @@ class Api:
     def _report_bytes(self, report_day, sort_key, sort_dir) -> tuple[str, bytes]:
         data = self._report_data(report_day, sort_key, sort_dir)
         wb = reports.build_workbook(data["report_date"], data["price_list"], data["history_days"],
-                                    data["history"], data["outlook_days"], data["outlook"])
+                                    data["history"], data["outlook_days"], data["outlook"],
+                                    self._sort_inventory(self._inventory_rows(data["report_date"]), sort_key, sort_dir))
         return data["filename"], reports.workbook_bytes(wb)
 
     @endpoint()
@@ -634,6 +722,7 @@ class Api:
             "report_date": data["report_date"],
             "filename": data["filename"],
             "items": len(data["price_list"]),
+            "inventory_items": len(self._inventory_rows(data["report_date"])),
             "history_from": hd[0] if hd else None, "history_to": hd[-1] if hd else None,
             "history_days": len(hd),
             "outlook_from": od[0] if od else None, "outlook_to": od[-1] if od else None,

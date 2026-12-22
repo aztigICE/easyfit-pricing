@@ -40,7 +40,8 @@ export async function mount(container) {
         h("p", null, "Adding an arrival with an existing name (any capitals) adds a new batch. Each batch keeps its own arrival price, inventory, suggested price and markdowns."),
         h("ul", null,
           h("li", null, h("strong", null, "Old batch sold out: "), "the new batch goes on sale the selling day after the sell-out (or on its arrival date if later). This date is fixed."),
-          h("li", null, h("strong", null, "Old batch still has stock: "), "the old stock sells first. The new batch is planned for the selling day after the old stock reaches ₱10 — shown as “From ~date”. While old stock remains, that date moves forward one selling day at a time; it's fixed the moment the old stock sells out.")),
+          h("li", null, h("strong", null, "Old batch still has stock: "), "the old stock sells first. The new batch is planned for the selling day after the old stock reaches ₱10 — shown as “From ~date”. While old stock remains, that date moves forward one selling day at a time; it's fixed the moment the old stock sells out."),
+          h("li", null, h("strong", null, "Done with the old stock before it sells out: "), "choose Close arrival in the item's ⋯ menu on Items and pick its last day on sale. The leftover pieces stay on record as left over, never as sold, and the new batch goes on sale the next selling day (or on its arrival date if later). Reopen in the same menu undoes it until the new batch has sales.")),
         h("p", null, "If you correct sales so a sold-out batch has stock again, the newer batch goes back to waiting — but only if it hasn't sold anything yet. Otherwise use Correct sales on the newer batch first.")),
 
       h("section", null, h("h2", null, "Pages and columns"),
@@ -50,12 +51,13 @@ export async function mount(container) {
           h("dt", null, "Sold today / Sold to date"), h("dd", null, "Pieces sold ÷ inventory at open; sold to date ÷ initial inventory."),
           h("dt", null, "Suggested"), h("dd", null, "Rule 3 using sales up to and including that day."),
           h("dt", null, "Tomorrow"), h("dd", null, "The next selling day's price and why. A red price with the old one struck through means a markdown."),
-          h("dt", null, "Items"), h("dd", null, "Add arrivals and restocks. The ⋯ menu on each row has Rename, Correct sales, Delete newest batch and Delete item."),
+          h("dt", null, "Items"), h("dd", null, "Add arrivals and restocks. The ⋯ menu on each row has Rename, Correct sales, Cost and bale, Close arrival, Delete newest batch and Delete item."),
           h("dt", null, "Pricing calendar"), h("dd", null, "Forecast shows each day's price until the last item reaches ₱10 if nothing more sells. History shows the last 30 selling days with pieces sold."),
           h("dt", null, "Performance"), h("dd", null, "One item's current batch: totals, a price staircase with the suggested price and the forecast to ₱10, and daily sales bars."),
           h("dt", null, "3-week history"), h("dd", null, "Totals and daily prices for 3 weeks ending on any date in the last 60 days."),
-          h("dt", null, "Excel report"), h("dd", null, "Price list, past month and next month in one workbook, sorted like Items."),
-          h("dt", null, "Hidden items"), h("dd", null, "An item whose latest batch sold out more than 60 days ago is hidden everywhere. Its data is kept, and adding an arrival with the same name brings it back."))),
+          h("dt", null, "Excel report"), h("dd", null, "Price list, past month, next month, inventory & sales and arrival history in one workbook, sorted like Items."),
+          h("dt", null, "Inventory & sales"), h("dd", null, "Summary has one row per item: its latest arrival, what sold and what is left. A grey row has sold out or was closed, and nothing newer is on sale. Choose an item to see all its arrivals. Days counts every calendar day since it went on sale, Sundays included."),
+          h("dt", null, "Hidden items"), h("dd", null, "An item whose latest batch sold out or was closed more than 60 days ago is hidden from the price pages. Inventory & sales and its Excel sheets still show it. Its data is kept, and adding an arrival with the same name brings it back."))),
 
       h("section", null, h("h2", null, "Backups"),
         h("ul", null,
@@ -66,7 +68,7 @@ export async function mount(container) {
 
       h("section", null, h("h2", null, "Keyboard"),
         h("ul", null,
-          h("li", null, kbd(MOD_NAME), " + ", kbd("1"), " … ", kbd("7"), " switch pages."),
+          h("li", null, kbd(MOD_NAME), " + ", kbd("1"), " … ", kbd("8"), " switch pages."),
           h("li", null, kbd(MOD_NAME), " + ", kbd("S"), " saves Daily sales."),
           h("li", null, kbd("Enter"), " / ", kbd("↓"), " and ", kbd("↑"), " move between pieces-sold boxes.")))));
 }

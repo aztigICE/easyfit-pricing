@@ -66,7 +66,7 @@ a { color: var(--primary); text-underline-offset: 3px; }
 .page-head-titles { display: grid; gap: var(--space-1); min-width: 0; flex: 1 1 320px; }
 .page-head-titles .subtitle { color: var(--text-muted); font-size: 15px; line-height: 22px; max-width: 80ch; }
 .page-head-actions { display: flex; align-items: flex-end; justify-content: flex-end; gap: var(--space-3); flex-wrap: wrap; }
-.item-select { min-width: 200px; }
+.item-select { min-width: 200px; max-width: 280px; }
 .stack { display: grid; gap: var(--space-4); }
 .spacer { flex: 1; }
 
@@ -162,8 +162,11 @@ table.daily .col-next .reason { white-space: normal; }
 
 /* items */
 .add-card .nb-card-body { padding-top: var(--space-4); }
-.add-form { display: grid; grid-template-columns: minmax(180px, 1.35fr) minmax(110px, 1.1fr) minmax(150px, 0.9fr) minmax(150px, 1.1fr) auto;
-  gap: var(--space-2) var(--space-4); align-items: end; }
+/* Row 1: item, pieces, date, price. Row 2: the optional cost and bale, then the button. */
+.add-form { display: grid; grid-template-columns: minmax(180px, 1.35fr) minmax(110px, 1.1fr) minmax(150px, 0.9fr) minmax(150px, 1.1fr);
+  gap: var(--space-4); align-items: end; }
+.add-form .field-bale { grid-column: span 2; }
+.add-form > button { justify-self: end; }
 .add-form .form-hint-row { grid-column: 1 / -1; min-height: 0; }
 .add-form .form-hint-row:empty { display: none; }
 .form-grid { display: grid; gap: var(--space-4); }
@@ -172,6 +175,13 @@ table.items tbody th, table.items tbody td { padding-top: var(--space-4); paddin
 table.items tbody th { min-width: 160px; }
 table.items .reason { white-space: normal; max-width: 220px; text-align: right; }
 table.items .next-batch { min-width: 150px; }
+table.items td.details { min-width: 110px; max-width: 180px; }
+table.items td.details .sub { overflow: hidden; text-overflow: ellipsis; }
+.page > .details-callout + .table-card { margin-top: var(--space-3); }
+table.details-grid th, table.details-grid td { padding-top: var(--space-2); padding-bottom: var(--space-2); }
+table.details-grid .nb-input-affix { width: 150px; }
+table.details-grid .bale-input { width: 200px; }
+table.details-grid .item-name .sub { white-space: normal; }
 
 /* ------------------------------------------------------------------ empty states */
 
@@ -234,6 +244,21 @@ dialog.nb-dialog::backdrop { background: color-mix(in srgb, var(--ink) 32%, tran
 .swatch.md { background: var(--markdown-soft); border-color: var(--red-200); }
 .swatch.before { background: var(--not-on-sale); }
 .dot { display: inline-block; width: 8px; height: 8px; flex: none; border-radius: 50%; background: var(--arrival); }
+
+/* ------------------------------------------------------------------ inventory & sales */
+
+.swatch.inactive { background: var(--grey-100); border-color: var(--border-strong); }
+.inventory-scroll { overflow: auto; max-height: max(300px, calc(100vh - 300px)); overscroll-behavior: contain; }
+.inventory-scroll:focus-visible { outline: 2px solid var(--primary); outline-offset: -2px; border-radius: var(--radius-md) var(--radius-md) 0 0; }
+table.inventory tr > :first-child { position: sticky; left: 0; z-index: 1; min-width: 170px; max-width: 240px; border-right: 1px solid var(--border); }
+table.inventory thead tr > :first-child { z-index: 3; }
+table.inventory .nb-btn-link { justify-content: flex-start; text-align: left; white-space: normal; overflow-wrap: anywhere; }
+table.inventory td { white-space: nowrap; }
+table.inventory td.details { min-width: 140px; max-width: 220px; }
+table.inventory td.details .sub { white-space: normal; overflow-wrap: anywhere; }
+table.inventory tr.is-inactive > *, table.inventory tbody tr.is-inactive:hover > * { background: var(--grey-100); color: var(--grey-700); }
+table.inventory tr.is-inactive .sub, table.inventory tr.is-inactive .steady { color: var(--grey-700); }
+
 
 /* ------------------------------------------------------------------ calendar grids */
 
@@ -347,7 +372,7 @@ table.cal.history td.day.is-start .cell-price::before { content: "• "; }
 .sheet-preview td.r { font-weight: 400; }
 .sheet-preview td.md { background: var(--markdown-soft); color: var(--markdown-text); font-weight: 600; }
 .sheet-preview .more td { color: var(--text-muted); font-weight: 400; }
-.sheet-tabs { display: flex; padding: 0 var(--space-2); background: var(--mist); font-size: 13px; color: var(--text-muted); }
+.sheet-tabs { display: flex; flex-wrap: wrap; padding: 0 var(--space-2); background: var(--mist); font-size: 13px; color: var(--text-muted); }
 .sheet-tabs span { padding: var(--space-2) var(--space-3); border-bottom: 2px solid transparent; }
 .sheet-tabs span.on { color: var(--primary); font-weight: 600; border-bottom-color: var(--primary); }
 .preview-caption { font-size: 13px; color: var(--text-muted); }
@@ -401,6 +426,7 @@ table.cal.history td.day.is-start .cell-price::before { content: "• "; }
 
 @media (max-width: 1180px) {
   .add-form { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .add-form .field-bale { grid-column: auto; }
   .add-form > button { justify-self: start; }
   .nb-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .nb-stat:nth-child(odd) { border-left: 0; }

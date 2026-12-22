@@ -10,6 +10,7 @@ import * as calendar from "./pages/calendar.js";
 import * as performance from "./pages/performance.js";
 import * as history from "./pages/history.js";
 import * as report from "./pages/report.js";
+import * as inventory from "./pages/inventory.js";
 import * as help from "./pages/help.js";
 
 const PAGES = [
@@ -18,8 +19,10 @@ const PAGES = [
   { id: "calendar", title: "Pricing calendar", icon: "calendar", group: "Reports", mod: calendar, needsItems: true },
   { id: "performance", title: "Performance", icon: "chart", group: "Reports", mod: performance, needsItems: true },
   { id: "history", title: "3-week history", icon: "history", group: "Reports", mod: history, needsItems: true },
-  { id: "report", title: "Excel report", icon: "sheet", group: "Reports", mod: report, needsItems: true },
+  { id: "report", title: "Excel report", icon: "sheet", group: "Reports", mod: report, needsItems: false },
   { id: "help", title: "How pricing works", icon: "help", group: "bottom", mod: help, needsItems: false },
+  // Last, so the shortcuts of the pages above keep their numbers. The sidebar shows it under Reports.
+  { id: "inventory", title: "Inventory & sales", icon: "package", group: "Reports", mod: inventory, needsItems: false },
 ];
 
 const ctx = {

@@ -1,7 +1,9 @@
 """Excel workbook builder for EasyFit Pricing (pure ``openpyxl``).
 
 Takes plain, already-sorted rows prepared by the API and lays them out on
-three sheets: ``Price list``, ``Price history`` and ``Price outlook``.
+five sheets: ``Price list``, ``Price history``, ``Price outlook``,
+``Inventory & sales`` and ``Arrival history``. The last two keep the layout
+and colours of the shop's own spreadsheet.
 Item names are always written as text so a name like ``=1+1`` is never
 evaluated as a formula.
 """
@@ -14,6 +16,7 @@ from io import BytesIO
 from openpyxl import Workbook
 from openpyxl.styles import Alignment, Border, Font, PatternFill, Side
 from openpyxl.utils import get_column_letter
+from openpyxl.worksheet.pagebreak import Break
 from openpyxl.worksheet.worksheet import Worksheet
 
 PESO = '"₱"#,##0'
@@ -89,6 +92,178 @@ def _title(ws: Worksheet, text: str) -> None:
     cell.font = TITLE_FONT
 
 
+# --------------------------------------------------------------------------
+# Inventory & sales / Arrival history: the shop's own spreadsheet look
+# --------------------------------------------------------------------------
+
+ACTIVE_FILL = PatternFill("solid", fgColor="61CBF3")
+INACTIVE_FILL = PatternFill("solid", fgColor="A6A6A6")
+HISTORY_FILL = PatternFill("solid", fgColor="A6C9EC")
+YELLOW_FILL = PatternFill("solid", fgColor="FFFF00")
+HIGH_SALES_FILL = PatternFill("solid", fgColor="FFC7CE")
+SALES_HEADER_FILL = PatternFill("solid", fgColor="B5E6A2")
+
+RED_BOLD = Font(bold=True, color="FF0000")
+RED_LABEL = Font(bold=True, underline="single", color="FF0000")
+SMALL = Font(size=10)
+
+BLACK = Side(style="thin", color="000000")
+DOTTED = Side(style="dotted", color="000000")
+BLACK_BOX = Border(left=BLACK, right=BLACK, top=BLACK, bottom=BLACK)
+BLACK_SIDES = Border(left=BLACK, right=BLACK)
+SALES_BORDER = Border(left=DOTTED, right=BLACK, top=DOTTED, bottom=DOTTED)
+
+CENTER = Alignment(horizontal="center", vertical="center")
+CENTER_WRAP = Alignment(horizontal="center", vertical="center", wrap_text=True)
+CENTER_LOW = Alignment(horizontal="center", vertical="bottom", wrap_text=True)
+LEFT_WRAP = Alignment(horizontal="left", vertical="center", wrap_text=True)
+LEFT_INDENT = Alignment(horizontal="left", vertical="center", wrap_text=True, indent=1)
+RIGHT = Alignment(horizontal="right", vertical="center")
+
+AMOUNT = '_(* #,##0.00_);_(* \\(#,##0.00\\);_(* "-"??_);_(@_)'  # zero prints as "-"
+PIECES = "#,##0"
+COST_CENTS = "#,##0.00"
+SALES_PERCENT = "0.00"
+DAY_MONTH = "d-mmm"
+DAY_MONTH_YEAR = "d-mmm-yy"
+
+HISTORY_ROWS_PER_PAGE = 36  # body rows that fit on a landscape A4 page
+BALE_CHARS_PER_LINE = 46
+
+
+def _styled(ws: Worksheet, row: int, col: int, value, fill=None, font=None, border=None, align=CENTER, fmt=None):
+    if isinstance(value, str):
+        cell = _text(ws, row, col, value)
+        if value.startswith("="):
+            cell.quotePrefix = True  # stays text even if the cell is edited in Excel
+    else:
+        cell = ws.cell(row=row, column=col, value=value)
+    if fill is not None:
+        cell.fill = fill
+    if font is not None:
+        cell.font = font
+    if border is not None:
+        cell.border = border
+    cell.alignment = align
+    if fmt is not None:
+        cell.number_format = fmt
+    return cell
+
+
+def _day_format(day: date, as_of: date) -> str:
+    """``16-Aug`` as in the shop's sheet, plus the year when it isn't the report's own year."""
+    return DAY_MONTH if day.year == as_of.year else DAY_MONTH_YEAR
+
+
+def _sheet_headers(ws: Worksheet, row: int, col: int, border: Border) -> None:
+    """Sales TO-DATE … BALE, each spanning the two header rows."""
+    headers = [("Sales TO-DATE", None, None, CENTER_WRAP), ("CURRENT PRICE", None, None, CENTER_WRAP),
+               ("SALES %", SALES_HEADER_FILL, None, CENTER_LOW), ("# of days from NEW ARRIVAL", None, SMALL, CENTER_LOW),
+               ("SUGGESTED PRICE", None, SMALL, CENTER_LOW), ("COST", None, SMALL, CENTER_LOW),
+               ("BALE", None, SMALL, CENTER_LOW)]
+    for c, (text, fill, font, align) in enumerate(headers, start=col):
+        _styled(ws, row, c, text, fill, font, border, align)
+        ws.cell(row + 1, c).border = border
+        ws.merge_cells(start_row=row, end_row=row + 1, start_column=c, end_column=c)
+
+
+def _sheet_print_setup(ws: Worksheet, title_rows: str, widths: list[float]) -> None:
+    for col, width in enumerate(widths, start=1):
+        ws.column_dimensions[get_column_letter(col)].width = width
+    _print_setup(ws, title_rows)
+    ws.print_options.gridLines = False
+    ws.page_setup.paperSize = ws.PAPERSIZE_A4
+    margins = ws.page_margins
+    margins.left = margins.right = 0.4
+    margins.top = margins.bottom = 0.5
+    margins.header = margins.footer = 0.25
+    ws.oddFooter.center.text = "Page &P of &N"
+
+
+def _summary_sheet(wb: Workbook, as_of: date, items: list[dict]) -> None:
+    ws = wb.create_sheet("Inventory & sales")
+    _styled(ws, 1, 1, "INVENTORY & SALES ANALYSIS", font=Font(bold=True), align=Alignment(vertical="center"))
+    _styled(ws, 2, 1, "AS OF", font=RED_LABEL, align=Alignment(vertical="center"))
+    _styled(ws, 2, 2, as_of, YELLOW_FILL, Font(bold=True), BLACK_BOX, CENTER, DAY_MONTH_YEAR)
+
+    _styled(ws, 4, 1, "No.")
+    _styled(ws, 4, 2, "PRODUCT")
+    _styled(ws, 3, 3, "INV.", border=BLACK_BOX)
+    _styled(ws, 4, 3, "Pcs", border=BLACK_SIDES)
+    _styled(ws, 3, 4, "ENDING INV.", border=BLACK_BOX)
+    ws.cell(3, 5).border = BLACK_BOX
+    ws.merge_cells("D3:E3")
+    _styled(ws, 4, 4, "Date", border=BLACK_SIDES)
+    _styled(ws, 4, 5, "Pcs", border=BLACK_SIDES)
+    _sheet_headers(ws, 3, 6, Border(left=BLACK, right=BLACK, top=BLACK))
+    ws.cell(3, 12).alignment = Alignment(horizontal="left", vertical="bottom")
+
+    for number, item in enumerate(items, start=1):
+        r = number + 4
+        row = item["rows"][-1]
+        base = ACTIVE_FILL if row["active"] else INACTIVE_FILL
+        accent = YELLOW_FILL if row["active"] else INACTIVE_FILL
+        _styled(ws, r, 1, number, base)
+        _styled(ws, r, 2, item["name"], base, align=LEFT_WRAP)
+        _styled(ws, r, 3, row["initial_inventory"], base, fmt=PIECES)
+        _styled(ws, r, 4, row["end_date"], base, fmt=_day_format(row["end_date"], as_of))
+        _styled(ws, r, 5, row["stock_left"], base, fmt=PIECES)
+        _styled(ws, r, 6, row["sold"], base, fmt=PIECES)
+        _styled(ws, r, 7, row["last_price"], base, align=RIGHT, fmt=AMOUNT)
+        _styled(ws, r, 8, row["sold_pct"], HIGH_SALES_FILL if row["high_sales"] else base, border=SALES_BORDER,
+                fmt=SALES_PERCENT)
+        _styled(ws, r, 9, row["days"], base, fmt=PIECES)
+        _styled(ws, r, 10, row["suggested_price"] or 0, accent, RED_BOLD, align=RIGHT, fmt=AMOUNT)
+        _styled(ws, r, 11, row["cost"], accent, RED_BOLD, align=RIGHT, fmt=COST_CENTS)
+        _styled(ws, r, 12, row["bale_name"], accent, RED_BOLD, align=LEFT_INDENT)
+    ws.freeze_panes = "C5"
+    _sheet_print_setup(ws, "1:4", [6, 34, 10.5, 10.5, 10.5, 11, 11.5, 11, 12.5, 12, 12, 44])
+
+
+def _history_sheet(wb: Workbook, as_of: date, items: list[dict]) -> None:
+    ws = wb.create_sheet("Arrival history")
+    _styled(ws, 1, 1, "HISTORY", font=RED_LABEL, align=Alignment(vertical="center"))
+    for col, text in ((1, "BEG. INV."), (3, "ENDING INV.")):
+        _styled(ws, 2, col, text, border=BLACK_BOX)
+        ws.cell(2, col + 1).border = BLACK_BOX
+        ws.merge_cells(start_row=2, end_row=2, start_column=col, end_column=col + 1)
+        _styled(ws, 3, col, "Date", border=BLACK_BOX)
+        _styled(ws, 3, col + 1, "Pcs", border=BLACK_BOX)
+    _sheet_headers(ws, 2, 5, BLACK_BOX)
+
+    r, used = 4, 0
+    for item in items:
+        # Name row, arrivals (a long bale takes two lines) and the blank row after them.
+        height = 2 + sum(2 if len(row["bale_name"] or "") > BALE_CHARS_PER_LINE else 1 for row in item["rows"])
+        if used and used + height > HISTORY_ROWS_PER_PAGE:
+            ws.row_breaks.append(Break(id=r - 1))
+            used = 0
+        used += height
+        _styled(ws, r, 1, item["name"], font=RED_LABEL, align=Alignment(vertical="center"))
+        r += 1
+        for row in item["rows"]:
+            recorded = YELLOW_FILL if row["cost"] is not None or row["bale_name"] is not None else None
+            cells = [
+                (row["start_date"], HISTORY_FILL, None, CENTER, _day_format(row["start_date"], as_of)),
+                (row["initial_inventory"], HISTORY_FILL, None, CENTER, PIECES),
+                (row["end_date"], HISTORY_FILL, None, CENTER, _day_format(row["end_date"], as_of)),
+                (row["stock_left"], HISTORY_FILL, None, CENTER, PIECES),
+                (row["sold"], HISTORY_FILL, None, CENTER, PIECES),
+                (row["last_price"], HISTORY_FILL, None, RIGHT, AMOUNT),
+                (row["sold_pct"], HIGH_SALES_FILL if row["high_sales"] else HISTORY_FILL, None, CENTER, SALES_PERCENT),
+                (row["days"], HISTORY_FILL, None, CENTER, PIECES),
+                (row["suggested_price"] or 0, HISTORY_FILL, RED_BOLD, RIGHT, AMOUNT),
+                (row["cost"], recorded, None, CENTER, PIECES),
+                (row["bale_name"], recorded, None, CENTER_WRAP, None),
+            ]
+            for col, (value, fill, font, align, fmt) in enumerate(cells, start=1):
+                _styled(ws, r, col, value, fill, font, BLACK_BOX, align, fmt)
+            r += 1
+        r += 1
+    ws.freeze_panes = "A4"
+    _sheet_print_setup(ws, "1:3", [11.5, 11.5, 11.5, 10.5, 12, 11.5, 12, 12.5, 12, 11.5, 44])
+
+
 def build_workbook(
     report_date: date,
     price_list: list[dict],
@@ -96,13 +271,15 @@ def build_workbook(
     history_rows: list[dict],
     outlook_days: list[date],
     outlook_rows: list[dict],
+    inventory: list[dict] | None = None,
 ) -> Workbook:
-    """Build the three-sheet report.
+    """Build the report: three price sheets, plus two inventory sheets when ``inventory`` is given.
 
     ``price_list`` rows: ``name, batch_num, arrival_date, start_date, arrival_price,
     initial_inventory, sold, stock_left, suggested_price, price, next_price, next_reason``.
     ``history_rows``: ``name, prices[], markdowns[], sold``.
     ``outlook_rows``: ``name, price, prices[], markdowns[]``.
+    ``inventory``: ``name, rows[]`` with each item's arrivals, oldest first (see ``analysis``).
     Prices are ``int`` or ``None``.
     """
     wb = Workbook()
@@ -172,6 +349,10 @@ def build_workbook(
     grid("Price outlook",
          f"Expected prices for the next month ({span(outlook_days)}) if nothing more sells. Red = markdown.",
          outlook_days, outlook_rows, [(f"Price {report_date:%a %d %b}", "price")], [])
+
+    if inventory is not None:
+        _summary_sheet(wb, report_date, inventory)
+        _history_sheet(wb, report_date, inventory)
     return wb
 
 

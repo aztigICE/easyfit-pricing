@@ -29,6 +29,7 @@ REASON_STALE = "3 days at this price"
 REASON_LAST_DROP = "Last drop to ₱10"
 REASON_FLOOR = "At floor"
 REASON_SOLD_OUT = "Sold out"
+REASON_CLOSED = "Closed"
 
 SUNDAY = 6
 
@@ -172,6 +173,7 @@ class BatchReplay:
     days: list[dict] = field(default_factory=list)
     sold_to_date: int = 0
     sold_out_date: date | None = None
+    closed_date: date | None = None  # last day on sale, when closed with pieces left
     next_date: date | None = None
     next_price: int | None = None
     next_reason: str = REASON_HOLD
@@ -194,18 +196,20 @@ def replay_batch(
     start_date: date,
     sales: dict[date, int],
     today: date,
+    closed_date: date | None = None,
 ) -> BatchReplay:
     """Replay every counted selling day of a batch in date order.
 
     Counted days run from ``start_date`` through the later of yesterday and
     the last saved date. Unentered days in that range count as 0 sold, so the
-    3-day rule keeps running. Replay stops on the day the batch sells out.
+    3-day rule keeps running. Replay stops on the day the batch sells out, or
+    on ``closed_date``, the last day of a batch closed with pieces left.
     """
     start = to_selling_day(start_date)
-    rep = BatchReplay(arrival_price, initial_inventory, start)
+    rep = BatchReplay(arrival_price, initial_inventory, start, closed_date=closed_date)
     saved = {d: n for d, n in sales.items() if d >= start}
     yesterday = today - timedelta(days=1)
-    last_counted = max([yesterday, *saved.keys()])
+    last_counted = closed_date if closed_date is not None else max([yesterday, *saved.keys()])
 
     price = arrival_price
     days_at_price = 1
@@ -244,6 +248,9 @@ def replay_batch(
     rep.sold_to_date = sold
     if rep.sold_out_date is not None:
         rep.next_reason = REASON_SOLD_OUT
+        return rep
+    if closed_date is not None:
+        rep.next_reason = REASON_CLOSED
         return rep
     rep.next_date = next_selling_day(rep.days[-1]["date"]) if rep.days else start
     rep.next_price = price
@@ -348,11 +355,18 @@ class BatchTimeline:
     def sold_out_date(self) -> date | None:
         return self.replay.sold_out_date
 
+    @property
+    def closed_date(self) -> date | None:
+        return self.replay.closed_date
+
+    @property
+    def ended_date(self) -> date | None:
+        """The day that lets the next batch start: the closing day if there is one, else the sell-out."""
+        return self.closed_date or self.sold_out_date
+
     def last_active_day(self) -> date | None:
         """Last day this batch sells, or ``None`` when it runs open-ended."""
-        if self.sold_out_date is not None:
-            return self.sold_out_date
-        return self.end_date
+        return self.sold_out_date or self.closed_date or self.end_date
 
     def is_active_on(self, d: date) -> bool:
         if d < self.start_date or not is_selling_day(d):
@@ -383,8 +397,9 @@ def build_item_timeline(batches: list[dict], today: date, end_date: date | None 
     """Lay the batches of one item end to end.
 
     ``batches`` are dicts with ``id``, ``batch_num``, ``arrival_date``,
-    ``arrival_price``, ``initial_inventory``, ``locked_start_date`` and
-    ``sales`` (``{date: pieces}``), ordered by ``batch_num``.
+    ``arrival_price``, ``initial_inventory``, ``locked_start_date``,
+    ``sales`` (``{date: pieces}``) and optionally ``closed_date``, ordered by
+    ``batch_num``.
 
     A locked batch starts on its locked date. An unlocked newer batch starts
     tentatively on the later of its arrival date, the selling day after the
@@ -404,8 +419,8 @@ def build_item_timeline(batches: list[dict], today: date, end_date: date | None 
             start = to_selling_day(arrival)
         else:
             prev = out[-1]
-            if prev.sold_out_date is not None:
-                start = max(to_selling_day(arrival), next_selling_day(prev.sold_out_date))
+            if prev.ended_date is not None:
+                start = max(to_selling_day(arrival), next_selling_day(prev.ended_date))
             else:
                 candidates = [to_selling_day(arrival)]
                 if prev.floor_date is not None:
@@ -417,7 +432,8 @@ def build_item_timeline(batches: list[dict], today: date, end_date: date | None 
         if out:
             out[-1].end_date = prev_selling_day(start)
             out[-1].projection = [r for r in out[-1].projection if r["date"] < start]
-        rep = replay_batch(b["arrival_price"], b["initial_inventory"], start, b.get("sales", {}), today)
+        rep = replay_batch(b["arrival_price"], b["initial_inventory"], start, b.get("sales", {}), today,
+                           b.get("closed_date"))
         to_floor = project_batch(rep)
         floor = first_day_at_floor(rep, to_floor)
         if end_date is not None and (not to_floor or to_floor[-1]["date"] < end_date):

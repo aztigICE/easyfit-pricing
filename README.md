@@ -13,9 +13,12 @@ sold each day; every price is calculated from those.
 - If a price has been held for 3 selling days, it drops one step anyway.
 - After 2 selling days at ₱25, the price makes its last drop to ₱10 and stays there.
 - Sundays are closed. Sunday dates are rejected or moved to Monday, and Saturday is followed directly by Monday.
-- A restock of an existing item is a new batch. It waits until the previous batch sells out or reaches ₱10,
-  then starts at its own arrival price.
-- Days with no entry count as 0 sold. Items whose latest batch sold out more than 60 days ago are hidden.
+- A restock of an existing item is a new batch. It waits until the previous batch sells out or is closed,
+  then starts at its own arrival price. Until then its planned date is after the old stock reaches ₱10.
+- **Close arrival** ends a batch that still has pieces left. The leftovers stay on record and never count as sold,
+  and the restock starts the next selling day. It can be reopened until the newer batch has sales.
+- Days with no entry count as 0 sold. Items whose latest batch sold out or was closed more than 60 days ago are hidden
+  from the price screens and sheets. Inventory & sales keeps showing them.
 
 ## Requirements
 
@@ -43,15 +46,19 @@ to the front instead of starting a second copy.
 
 ## Screens
 
-Ctrl+1 to Ctrl+7 switch screens, and Ctrl+S saves on Daily sales.
+Ctrl+1 to Ctrl+8 switch screens, and Ctrl+S saves on Daily sales.
 
 1. **Daily sales**: enter pieces sold for a date, with live prices and the remaining stock.
-2. **Items**: add arrivals and restocks, rename an item, correct sales, and delete the newest batch or a whole item.
+2. **Items**: add arrivals and restocks, rename an item, correct sales, close an arrival with pieces left, and delete the newest batch or a whole item.
+   Each arrival can also record what it cost and which bale it came from. Both are optional records
+   and never change a price.
 3. **Pricing calendar**: a forecast of upcoming prices and the history of the last 30 selling days.
 4. **Performance**: one item's price staircase and its daily sales.
 5. **3-week history**: 18 selling days of prices for every batch.
-6. **Excel report**: a 3-sheet workbook (Price list, Price history, Price outlook).
+6. **Excel report**: a 5-sheet workbook (Price list, Price history, Price outlook, Inventory & sales, Arrival history).
 7. **How pricing works**: the rules in plain language.
+8. **Inventory & sales**: one row per item with its latest arrival (pieces, sales %, days, suggested price, cost and bale),
+   grey once it has sold out or been closed, and the full arrival history of any item.
 
 ## Safety and backups
 
@@ -60,6 +67,8 @@ Ctrl+1 to Ctrl+7 switch screens, and Ctrl+S saves on Daily sales.
   or jumped more than 14 days.
 - A daily backup is kept beside the database in `backups\`, and the last 60 are kept.
   A backup is also taken before every delete, and the last 20 of those are kept.
+- When a new version changes how data is stored, the first start backs up the old file
+  (`easyfit-pre-upgrade-v<version>-…`) before updating it. The last 20 of those are kept.
 - **Export backup** and **Restore backup** are in the sidebar. A restored file is integrity-checked first,
   and the current database is backed up before it is replaced.
 - A log is kept in `logs\easyfit.log` beside the database (about 1 MB, plus 3 older files).
